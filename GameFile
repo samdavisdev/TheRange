@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE RANGE — PS1 3D Trivia Driving Range</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ps-bg: #1e2022;
+      --ps-panel: #2b2d30;
+      --ps-panel-dark: #202225;
+      --ps-grey-btn: #4a4d52;
+      --ps-grey-btn-hover: #5f6369;
+      --ps-border-light: #6a6e75;
+      --ps-border-dark: #141517;
+      --ps-ink: #f2f4f7;
+      --ps-muted: #b0b5bd;
+      --ps-gold: #e6c656;
+      --ps-hud-olive: #68732a;
+      --ps-hud-olive-dark: #48501c;
+      --ps-red: #d93829;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--ps-bg);
+      color: var(--ps-ink);
+      font-family: 'Chakra Petch', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* Faint CRT Scanlines Overlay */
+    #crtOverlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.09) 3px,
+        rgba(0, 0, 0, 0.09) 4px
+      );
+      transition: opacity 0.2s ease;
+    }
+
+    #crtOverlay.crt-off {
+      opacity: 0;
+    }
+
+    /* Beveled PS1 Console Frame */
+    .ps1-box {
+      background: var(--ps-panel);
+      border-top: 3px solid var(--ps-border-light);
+      border-left: 3px solid var(--ps-border-light);
+      border-right: 3px solid var(--ps-border-dark);
+      border-bottom: 3px solid var(--ps-border-dark);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .ps1-inset {
+      background: var(--ps-panel-dark);
+      border-top: 2px solid var(--ps-border-dark);
+      border-left: 2px solid var(--ps-border-dark);
+      border-right: 2px solid var(--ps-border-light);
+      border-bottom: 2px solid var(--ps-border-light);
+    }
+
+    /* Unified Grey PS1 Buttons with lighter hover */
+    .btn-ps1,
+    .btn-ps1-grey {
+      font-family: 'Press Start 2P', monospace;
+      background: var(--ps-grey-btn);
+      color: var(--ps-ink);
+      border-top: 3px solid #72767d;
+      border-left: 3px solid #72767d;
+      border-right: 3px solid #242629;
+      border-bottom: 3px solid #242629;
+      cursor: pointer;
+      transition: background-color 0.12s ease, transform 0.06s ease, border-color 0.12s ease;
+      text-shadow: 1px 1px 0 #141517;
+    }
+
+    .btn-ps1:hover:not(:disabled),
+    .btn-ps1-grey:hover:not(:disabled) {
+      background: var(--ps-grey-btn-hover);
+      border-top-color: #8a8f96;
+      border-left-color: #8a8f96;
+    }
+
+    .btn-ps1:active:not(:disabled),
+    .btn-ps1-grey:active:not(:disabled) {
+      transform: translateY(1px);
+      border-top-color: #242629;
+      border-left-color: #242629;
+      border-right-color: #72767d;
+      border-bottom-color: #72767d;
+    }
+
+    .btn-ps1:disabled,
+    .btn-ps1-grey:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Top Header matching menu grey */
+    header.top-banner {
+      width: 100%;
+      max-width: 960px;
+      margin-top: 10px;
+      padding: 12px 16px;
+      background: var(--ps-panel);
+      border-top: 3px solid var(--ps-border-light);
+      border-left: 3px solid var(--ps-border-light);
+      border-right: 3px solid var(--ps-border-dark);
+      border-bottom: 3px solid var(--ps-border-dark);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .title-stack {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .game-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(1.15rem, 3vw, 1.75rem);
+      color: #e6e8ec;
+      letter-spacing: 2px;
+      text-shadow: 3px 3px 0 #141517;
+    }
+
+    .date-sub {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.78rem;
+      color: var(--ps-muted);
+      letter-spacing: 1.5px;
+    }
+
+    .header-toggles {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      gap: 6px;
+    }
+
+    .toggle-mini {
+      font-size: 0.58rem;
+      padding: 6px 8px;
+    }
+
+    @media (max-width: 640px) {
+      header.top-banner {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .header-toggles {
+        position: static;
+        transform: none;
+      }
+    }
+
+    main.container {
+      width: 100%;
+      max-width: 960px;
+      padding: 10px 10px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* PS1 3D Viewport Wrapper */
+    .viewport-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 430px;
+      position: relative;
+      overflow: hidden;
+      background: #4e6ec8;
+    }
+
+    .viewport-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Menu Panel */
+    .menu-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .menu-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .menu-btn-large {
+      font-size: 0.85rem;
+      padding: 14px 22px;
+      min-width: 210px;
+      text-align: center;
+    }
+
+    .daily-lock-note {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.78rem;
+      color: var(--ps-gold);
+      text-align: center;
+    }
+
+    .menu-credit {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.72rem;
+      color: var(--ps-muted);
+      text-align: center;
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+
+    /* Gameplay Prompt Box */
+    .prompt-panel {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prompt-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ball-badge {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.78rem;
+      color: var(--ps-gold);
+      text-shadow: 1px 1px 0 #141517;
+    }
+
+    .clock-badge {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.78rem;
+      color: #f2f4f7;
+      padding: 5px 9px;
+      background: #202225;
+      border: 2px solid #555961;
+    }
+
+    .clock-badge.urgent {
+      color: #ff6b5b;
+      border-color: #d93829;
+    }
+
+    .question-text {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .answer-input {
+      flex: 1;
+      min-width: 200px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 11px 14px;
+      color: #ffffff;
+      background: #181a1c;
+      border-top: 3px solid #101113;
+      border-left: 3px solid #101113;
+      border-right: 3px solid #63676e;
+      border-bottom: 3px solid #63676e;
+      outline: none;
+      user-select: text;
+    }
+
+    .answer-input:focus {
+      border-right-color: var(--ps-gold);
+      border-bottom-color: var(--ps-gold);
+    }
+
+    .swing-btn {
+      font-size: 0.78rem;
+      padding: 12px 18px;
+    }
+
+    .feedback-bar {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .feedback-msg {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.82rem;
+      color: var(--ps-ink);
+    }
+
+    .feedback-msg.error {
+      color: #ff7a6b;
+    }
+
+    .feedback-msg.good {
+      color: #8ee878;
+    }
+
+    .feedback-msg.foul {
+      color: #ff9c59;
+    }
+
+    @keyframes shakeHoriz {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake {
+      animation: shakeHoriz 0.32s ease;
+    }
+
+    /* Post-Round Scorecard */
+    .scorecard-panel {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .scorecard-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .scorecard-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 1.05rem;
+      color: var(--ps-gold);
+      text-shadow: 2px 2px 0 #141517;
+    }
+
+    .scorecard-date {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.78rem;
+      color: var(--ps-muted);
+    }
+
+    .total-banner {
+      padding: 12px;
+      text-align: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 1rem;
+      color: #ffffff;
+    }
+
+    .score-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.score-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    table.score-table th,
+    table.score-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #3f4247;
+      text-align: left;
+    }
+
+    table.score-table th {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.72rem;
+      color: var(--ps-muted);
+      background: #202225;
+    }
+
+    table.score-table td.yards-col {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.72rem;
+      color: var(--ps-gold);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .summary-actions button {
+      font-size: 0.72rem;
+      padding: 12px 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="crtOverlay"></div>
+
+  <header class="top-banner">
+    <div class="title-stack">
+      <h1 class="game-title">THE RANGE</h1>
+      <div id="headerDate" class="date-sub">DEC 2, 2026</div>
+    </div>
+    <div class="header-toggles">
+      <button id="btnSfxToggle" class="btn-ps1-grey toggle-mini" type="button">SFX:ON</button>
+      <button id="btnBgmToggle" class="btn-ps1-grey toggle-mini" type="button">BGM:ON</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- MAIN MENU SCREEN -->
+    <section id="menuScreen" class="screen active">
+      <div class="viewport-wrap ps1-box">
+        <canvas id="menuCanvas"></canvas>
+      </div>
+      <div class="menu-card ps1-box">
+        <div class="menu-buttons">
+          <button id="btnStartDaily" class="btn-ps1-grey menu-btn-large" type="button">DAILY 9</button>
+          <button id="btnStartPractice" class="btn-ps1-grey menu-btn-large" type="button">PRACTICE</button>
+        </div>
+        <div id="dailyLockStatus" class="daily-lock-note"></div>
+      </div>
+      <div class="menu-credit">Game By Sam Davis</div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="gameScreen" class="screen">
+      <div class="viewport-wrap ps1-box">
+        <canvas id="rangeCanvas"></canvas>
+      </div>
+
+      <div id="promptBox" class="prompt-panel ps1-box">
+        <div class="prompt-top-row">
+          <div id="ballCounter" class="ball-badge">BALL 1 / 9</div>
+          <div id="shotClock" class="clock-badge">14.0s</div>
+        </div>
+
+        <div id="questionPrompt" class="question-text">Loading question...</div>
+
+        <form id="answerForm" class="input-row" autocomplete="off">
+          <input
+            id="answerInput"
+            class="answer-input"
+            type="text"
+            placeholder="Type your answer..."
+            maxlength="60"
+          />
+          <button id="btnSwing" class="btn-ps1-grey swing-btn" type="submit">SWING</button>
+        </form>
+
+        <div class="feedback-bar">
+          <div id="feedbackMsg" class="feedback-msg"></div>
+          <button id="btnNextBall" class="btn-ps1-grey swing-btn" type="button" style="display: none;">
+            NEXT BALL &gt;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCORECARD SUMMARY SCREEN -->
+    <section id="summaryScreen" class="screen">
+      <div class="scorecard-panel ps1-box">
+        <div class="scorecard-header">
+          <div id="scorecardTitle" class="scorecard-title">DAILY 9 SCORECARD</div>
+          <div id="scorecardDate" class="scorecard-date">DEC 2, 2026</div>
+        </div>
+
+        <div id="totalYardageBanner" class="total-banner ps1-inset">
+          TOTAL DISTANCE: 0 YDS
+        </div>
+
+        <div class="score-table-wrap ps1-inset">
+          <table class="score-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>PROMPT</th>
+                <th>ANSWER</th>
+                <th style="text-align:right;">DIST</th>
+              </tr>
+            </thead>
+            <tbody id="scorecardBody"></tbody>
+          </table>
+        </div>
+
+        <div class="summary-actions">
+          <button id="btnCopyResult" class="btn-ps1-grey" type="button">COPY RESULT</button>
+          <button id="btnPlayPracticeAfter" class="btn-ps1-grey" type="button">PLAY PRACTICE</button>
+          <button id="btnBackMenu" class="btn-ps1-grey" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ========================================================================
+       1. DETERMINISTIC HASHING, UTC DAILY SEED & 999 DIRECT QUESTIONS GENERATOR
+       ======================================================================== */
+    function murmurHash3(str) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+      }
+      h ^= h >>> 16;
+      h = Math.imul(h, 0x85ebca6b);
+      h ^= h >>> 13;
+      h = Math.imul(h, 0xc2b2ae35);
+      h ^= h >>> 16;
+      return h >>> 0;
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        let t = (a += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getUtcDateInfo() {
+      const now = new Date();
+      const y = now.getUTCFullYear();
+      const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(now.getUTCDate()).padStart(2, '0');
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      return {
+        isoKey: `${y}-${m}-${d}`,
+        display: `${months[now.getUTCMonth()]} ${now.getUTCDate()}, ${y}`
+      };
+    }
+
+    function buildQuestionPool999() {
+      const basePrompts = [
+        "Name a country in Europe",
+        "Name a country in Asia",
+        "Name a country in Africa",
+        "Name a country in South America",
+        "Name a country in North America",
+        "Name a country in Oceania",
+        "Name a landlocked country",
+        "Name a country that borders the Mediterranean Sea",
+        "Name a U.S. state",
+        "Name a U.S. state on the East Coast",
+        "Name a U.S. state on the West Coast",
+        "Name a U.S. state that borders Canada",
+        "Name a Canadian province or territory",
+        "Name a capital city anywhere in the world",
+        "Name a European capital city",
+        "Name an Asian capital city",
+        "Name a South American capital city",
+        "Name a U.S. state capital",
+        "Name a major river anywhere in the world",
+        "Name a mountain peak or mountain range",
+        "Name a sea, ocean, or major lake",
+        "Name a desert anywhere in the world",
+        "Name an island nation or major island",
+        "Name a volcano",
+        "Name a waterfall",
+        "Name a chemical element on the periodic table",
+        "Name a noble gas or alkali metal",
+        "Name a bone in the human body",
+        "Name an organ in the human body",
+        "Name a muscle in the human body",
+        "Name a planet, moon, or dwarf planet in our solar system",
+        "Name a constellation in the night sky",
+        "Name a space mission, telescope, or spacecraft",
+        "Name a type of cloud or weather phenomenon",
+        "Name a rock, mineral, or gemstone",
+        "Name a unit of measurement",
+        "Name a mammal",
+        "Name a nocturnal animal",
+        "Name an animal native to Australia",
+        "Name an animal native to Africa",
+        "Name a species of bird",
+        "Name a flightless bird or bird of prey",
+        "Name a reptile or amphibian",
+        "Name a species of snake or lizard",
+        "Name a fish or marine creature",
+        "Name a species of shark or whale",
+        "Name an insect or arachnid",
+        "Name a breed of dog",
+        "Name a breed of cat",
+        "Name a breed of horse",
+        "Name a dinosaur or prehistoric creature",
+        "Name a type of tree",
+        "Name a species of flower",
+        "Name a fruit",
+        "Name a tropical fruit or citrus fruit",
+        "Name a vegetable",
+        "Name a root vegetable or leafy green",
+        "Name a nut or seed",
+        "Name a grain or legume",
+        "Name a cheese",
+        "Name a pasta shape",
+        "Name a type of bread or pastry",
+        "Name a dessert or cake",
+        "Name an ice cream flavor",
+        "Name a candy or chocolate bar",
+        "Name a breakfast food",
+        "Name a sandwich",
+        "Name a soup or stew",
+        "Name a spice or culinary herb",
+        "Name a sauce or condiment",
+        "Name a non-alcoholic beverage or soda",
+        "Name a coffee or tea drink",
+        "Name a musical instrument",
+        "Name a brass or woodwind instrument",
+        "Name a percussion or string instrument",
+        "Name a music genre",
+        "Name a rock band or musical group",
+        "Name a hip-hop or R&B artist",
+        "Name a pop singer",
+        "Name a country music artist",
+        "Name a jazz musician",
+        "Name a classical composer",
+        "Name a Broadway musical",
+        "Name a dance style",
+        "Name a movie that won Best Picture",
+        "Name an animated movie",
+        "Name a Pixar movie",
+        "Name a Disney animated movie",
+        "Name a science-fiction movie",
+        "Name a horror movie",
+        "Name a comedy movie",
+        "Name a movie from the 1980s",
+        "Name a movie from the 1990s",
+        "Name a movie from the 2000s",
+        "Name a movie director",
+        "Name an Oscar-winning actor or actress",
+        "Name a television sitcom",
+        "Name a television drama series",
+        "Name an animated TV series",
+        "Name a reality TV show or game show",
+        "Name a video game console or handheld",
+        "Name a video game franchise",
+        "Name a Nintendo video game",
+        "Name a PlayStation video game",
+        "Name a Pokémon from any generation",
+        "Name a board game",
+        "Name a card game",
+        "Name a children's toy",
+        "Name a superhero",
+        "Name a comic book villain",
+        "Name a Star Wars character",
+        "Name a Harry Potter character",
+        "Name a Lord of the Rings character",
+        "Name a novel or classic book",
+        "Name a science-fiction or fantasy novel",
+        "Name a children's book",
+        "Name a play by William Shakespeare",
+        "Name a poet",
+        "Name a figure from Greek mythology",
+        "Name a figure from Roman or Norse mythology",
+        "Name a mythological creature",
+        "Name a historical empire or ancient civilization",
+        "Name a U.S. President",
+        "Name a U.S. Vice President",
+        "Name a world leader from the 20th century",
+        "Name an inventor or scientist",
+        "Name an invention from the 19th or 20th century",
+        "Name a battle or war in world history",
+        "Name an Olympic sport",
+        "Name a Winter Olympic sport",
+        "Name an NBA team",
+        "Name an NFL team",
+        "Name a Major League Baseball team",
+        "Name an NHL team",
+        "Name a European soccer club",
+        "Name a tennis tournament or golf major",
+        "Name a Formula 1 team or NASCAR driver",
+        "Name a boxing or MMA weight class",
+        "Name a car manufacturer",
+        "Name a car model",
+        "Name an airline",
+        "Name a programming language",
+        "Name a software company or tech brand",
+        "Name a social media platform",
+        "Name a U.S. National Park",
+        "Name a famous landmark or monument",
+        "Name a museum",
+        "Name a university or college",
+        "Name a currency used anywhere in the world",
+        "Name a language spoken around the world",
+        "Name a martial art or combat sport",
+        "Name a famous painter or sculptor",
+        "Name an art movement",
+        "Name a type of hat",
+        "Name a type of footwear",
+        "Name a piece of winter clothing",
+        "Name a type of fabric or textile",
+        "Name a kitchen appliance",
+        "Name a cooking utensil",
+        "Name a hand tool or power tool",
+        "Name a piece of furniture",
+        "Name a geometric shape",
+        "Name a mathematical term or theorem",
+        "Name a phobia",
+        "Name a zodiac sign",
+        "Name a birthstone",
+        "Name a fast food restaurant chain",
+        "Name a cereal brand",
+        "Name a luxury fashion brand",
+        "Name a watch brand",
+        "Name a type of boat or ship",
+        "Name a type of aircraft",
+        "Name a profession in medicine or healthcare",
+        "Name a branch of science"
+      ];
+
+      const pool = [...basePrompts];
+
+      // Rich thematic, regional, era, and attribute-based prompt generators (no "starts with")
+      const decades = ["1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s", "2020s"];
+      const decadeTemplates = [
+        (d) => `Name a hit song from the ${d}`,
+        (d) => `Name a popular movie released in the ${d}`,
+        (d) => `Name a TV show that aired in the ${d}`,
+        (d) => `Name a musical artist or band popular in the ${d}`,
+        (d) => `Name a video game released in the ${d}`,
+        (d) => `Name a major historical event from the ${d}`,
+        (d) => `Name a fad, toy, or fashion trend from the ${d}`
+      ];
+
+      const colors = ["red", "blue", "green", "yellow", "orange", "purple", "black", "white", "pink", "brown", "gold", "silver"];
+      const colorTemplates = [
+        (c) => `Name a fruit or vegetable that is ${c}`,
+        (c) => `Name an animal that is naturally ${c}`,
+        (c) => `Name a national flag that features the color ${c}`,
+        (c) => `Name a gemstone, mineral, or flower that is ${c}`,
+        (c) => `Name a fictional character associated with the color ${c}`,
+        (c) => `Name a food or drink that is ${c}`
+      ];
+
+      const regions = [
+        "Italy", "France", "Japan", "Mexico", "India", "Brazil", "Germany", "Spain",
+        "United Kingdom", "China", "Greece", "South Korea", "Thailand", "Australia",
+        "Canada", "Egypt", "Russia", "Ireland", "Argentina", "Turkey", "Sweden", "Peru"
+      ];
+      const regionTemplates = [
+        (r) => `Name a city in ${r}`,
+        (r) => `Name a traditional food or dish from ${r}`,
+        (r) => `Name a famous person born in ${r}`,
+        (r) => `Name a landmark, river, or mountain in ${r}`,
+        (r) => `Name a company or brand founded in ${r}`,
+        (r) => `Name something culturally associated with ${r}`
+      ];
+
+      const usStates = [
+        "California", "Texas", "New York", "Florida", "Illinois", "Pennsylvania",
+        "Ohio", "Georgia", "Michigan", "North Carolina", "Virginia", "Washington",
+        "Massachusetts", "Arizona", "Colorado", "Tennessee", "Minnesota", "Louisiana",
+        "Oregon", "Nevada", "Hawaii", "Alaska", "New Hampshire", "Maine"
+      ];
+      const stateTemplates = [
+        (s) => `Name a city or town in ${s}`,
+        (s) => `Name a college or university in ${s}`,
+        (s) => `Name a sports team based in ${s}`,
+        (s) => `Name a landmark, park, or natural feature in ${s}`
+      ];
+
+      const situationalPrompts = [
+        "Name something you find in a kitchen drawer",
+        "Name something you pack for a beach vacation",
+        "Name something you pack for a camping trip",
+        "Name something you find in a hospital",
+        "Name something you find in a school classroom",
+        "Name something you find at an airport",
+        "Name something you find in a toolbox",
+        "Name something you find in a bathroom cabinet",
+        "Name something you see at a circus or carnival",
+        "Name something you see at a wedding",
+        "Name something you see at a baseball stadium",
+        "Name something you put on a pizza",
+        "Name something you put in a salad",
+        "Name something you put on a burger or hot dog",
+        "Name something you bake in an oven",
+        "Name something that runs on batteries",
+        "Name something that has wheels",
+        "Name something that has keys",
+        "Name something that is round",
+        "Name something that is transparent",
+        "Name something that is magnetic",
+        "Name something made of glass",
+        "Name something made of leather",
+        "Name something made of wood",
+        "Name something with stripes",
+        "Name something with spots",
+        "Name a nocturnal predator",
+        "Name an animal that hibernates",
+        "Name an animal that lives in the Arctic or Antarctic",
+        "Name an animal with horns or antlers",
+        "Name a venomous animal",
+        "Name a crustacean or mollusk",
+        "Name a freshwater fish",
+        "Name a breed of working dog",
+        "Name a spice used in baking",
+        "Name a pasta dish",
+        "Name a type of sushi or Japanese dish",
+        "Name a Mexican dish",
+        "Name an Indian dish",
+        "Name a French dish",
+        "Name a type of soup",
+        "Name a type of berry",
+        "Name a melon or squash",
+        "Name a leafy vegetable",
+        "Name a dairy product",
+        "Name a fermented food or drink",
+        "Name a stringed instrument played with a bow",
+        "Name a percussion instrument",
+        "Name a band from the United Kingdom",
+        "Name a band from California",
+        "Name a solo artist who won Album of the Year",
+        "Name a movie set in New York City",
+        "Name a movie set in space",
+        "Name a movie about sports",
+        "Name a movie featuring time travel",
+        "Name a movie based on a true story",
+        "Name a movie sequel",
+        "Name an animated villain",
+        "Name a Marvel superhero",
+        "Name a DC superhero",
+        "Name a character from The Simpsons",
+        "Name a character from SpongeBob SquarePants",
+        "Name a character from Mario games",
+        "Name a character from The Legend of Zelda",
+        "Name a playable fighter in Super Smash Bros.",
+        "Name a classic arcade game",
+        "Name a strategy board game",
+        "Name a word game or trivia game",
+        "Name a track and field event",
+        "Name a swimming stroke or aquatic sport",
+        "Name a winter sport played on ice",
+        "Name a martial art from Asia",
+        "Name a position in football, soccer, or baseball",
+        "Name a piece of golf equipment or golf term",
+        "Name a type of knot",
+        "Name a type of bridge",
+        "Name a type of renewable energy",
+        "Name a layer of the Earth or atmosphere",
+        "Name a branch of mathematics",
+        "Name a subatomic particle",
+        "Name a famous telescope or observatory",
+        "Name a moon of Jupiter or Saturn",
+        "Name a capital city in Africa",
+        "Name a capital city in the Middle East",
+        "Name a capital city in Central America or the Caribbean",
+        "Name a peninsula",
+        "Name a strait or canal",
+        "Name a mountain in the Rockies or Alps",
+        "Name an island in the Caribbean",
+        "Name an island in the Mediterranean",
+        "Name a Greek god or goddess",
+        "Name a Norse god or goddess",
+        "Name an Egyptian god or goddess",
+        "Name a Roman emperor",
+        "Name an ancient wonder of the world",
+        "Name a Renaissance artist",
+        "Name a 20th-century author",
+        "Name a mystery or thriller author",
+        "Name a programming framework or database",
+        "Name a web browser or operating system",
+        "Name a luxury car brand",
+        "Name a Japanese car brand",
+        "Name a German car brand",
+        "Name a motorcycle manufacturer",
+        "Name a coffee shop or bakery chain",
+        "Name a retail store or supermarket chain",
+        "Name a hotel chain",
+        "Name a credit card or financial company"
+      ];
+
+      pool.push(...situationalPrompts);
+
+      for (const fn of decadeTemplates) {
+        for (const d of decades) pool.push(fn(d));
+      }
+      for (const fn of colorTemplates) {
+        for (const c of colors) pool.push(fn(c));
+      }
+      for (const fn of regionTemplates) {
+        for (const r of regions) pool.push(fn(r));
+      }
+      for (const fn of stateTemplates) {
+        for (const s of usStates) pool.push(fn(s));
+      }
+
+      // Add a small minority (~9%) of "starts with" prompts so they appear occasionally
+      const rareLetters = ["A", "B", "C", "D", "F", "G", "H", "L", "M", "P", "R", "S", "T", "W"];
+      const rareLetterTemplates = [
+        (l) => `Name a country starting with "${l}"`,
+        (l) => `Name a city starting with "${l}"`,
+        (l) => `Name an animal starting with "${l}"`,
+        (l) => `Name a food or drink starting with "${l}"`,
+        (l) => `Name a movie starting with "${l}"`,
+        (l) => `Name a musical artist starting with "${l}"`
+      ];
+      for (const fn of rareLetterTemplates) {
+        for (const l of rareLetters) {
+          if (pool.length >= 999) break;
+          pool.push(fn(l));
+        }
+      }
+
+      return pool.slice(0, 999);
+    }
+
+    const QUESTION_POOL = buildQuestionPool999();
+
+    function getQuestionsForMode(mode, utcIso) {
+      const indices = Array.from({ length: QUESTION_POOL.length }, (_, i) => i);
+      const seed = mode === 'daily'
+        ? murmurHash3(`THE_RANGE_UTC_${utcIso}`)
+        : (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+      const rng = mulberry32(seed);
+
+      // Partial Fisher-Yates shuffle for 9 distinct questions
+      for (let i = 0; i < 9; i++) {
+        const j = i + Math.floor(rng() * (indices.length - i));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      return indices.slice(0, 9).map(idx => QUESTION_POOL[idx]);
+    }
+
+    /* ========================================================================
+       2. INTELLIGENT AI REFEREE WITH STRICT LOGIC DOUBLE-CHECK & FALLBACK
+       ======================================================================== */
+    const AI_JUDGE_CACHE = new Map();
+
+    function checkPromptConstraints(answer, questionText) {
+      const q = questionText.toLowerCase().trim();
+      const ans = answer.trim();
+      const lower = ans.toLowerCase();
+
+      // 1. Check explicit starting-letter constraint (e.g. starting with "S")
+      const letterMatch =
+        q.match(/starting with(?: the letter)? ["']([a-z])["']/i) ||
+        q.match(/starts with(?: the letter)? ["']([a-z])["']/i) ||
+        q.match(/beginning with(?: the letter)? ["']([a-z])["']/i);
+      if (letterMatch) {
+        const reqLetter = letterMatch[1].toLowerCase();
+        const normalizedStart = lower.replace(/^(the|a|an)\s+/i, '').replace(/^[^a-z0-9]+/, '');
+        const firstAlpha = lower.replace(/^[^a-z0-9]+/, '')[0];
+        if (firstAlpha !== reqLetter && normalizedStart[0] !== reqLetter) {
+          return false;
+        }
+      }
+
+      // 2. Reject echoing the prompt keywords back as the answer
+      if (lower === q || (lower.length > 6 && q.includes(lower) && !/^(red|blue|green|gold|silver|black|white|pink|brown|orange|yellow|purple)$/.test(lower))) {
+        return false;
+      }
+
+      return true;
+    }
+
+    function evaluateLocally(cleaned, questionText) {
+      const ans = cleaned.trim();
+      const lower = ans.toLowerCase();
+
+      if (ans.length < 2 || ans.length > 60) return { isValid: false };
+      if (!/[a-zA-Z0-9]/.test(ans)) return { isValid: false };
+      if (/^(idk|idc|none|nothing|stuff|things|test|asdf|qwerty|abc|xyz|yes|no|maybe|something|anything|blah|lol|bruh|idk man|dunno)$/i.test(lower)) {
+        return { isValid: false };
+      }
+      if (ans.length >= 5 && !/[aeiouy]/i.test(ans) && !/\d/.test(ans)) {
+        return { isValid: false };
+      }
+      if (!checkPromptConstraints(ans, questionText)) {
+        return { isValid: false };
+      }
+
+      const hash = murmurHash3(lower);
+      const lengthBonus = Math.min(28, Math.max(0, (ans.length - 4) * 3));
+      const niche = Math.min(94, Math.max(28, 32 + lengthBonus + (hash % 35)));
+      const titleCased = ans.replace(/\b\w/g, ch => ch.toUpperCase());
+
+      return {
+        isValid: true,
+        canonicalAnswer: titleCased,
+        autoCorrected: false,
+        niche
+      };
+    }
+
+    async function evaluateAnswerWithAI(rawInput, questionText) {
+      const cleaned = rawInput.trim();
+      const cacheKey = `${questionText.toLowerCase()}|||${cleaned.toLowerCase()}`;
+      if (AI_JUDGE_CACHE.has(cacheKey)) {
+        return AI_JUDGE_CACHE.get(cacheKey);
+      }
+
+      // Fast deterministic pre-check for obvious constraint violations (e.g., wrong starting letter)
+      if (!checkPromptConstraints(cleaned, questionText)) {
+        const invalidRes = { isValid: false };
+        AI_JUDGE_CACHE.set(cacheKey, invalidRes);
+        return invalidRes;
+      }
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemInstruction = `You are a strict, accurate trivia referee for a golf driving-range game.
+Step 1: Verify if the answer is a real entity/concept that fits the category AND satisfies EVERY logical constraint in the prompt (starting letter, region, decade, color, type, etc.). For example, if the prompt asks for a city starting with S, "Zurich" MUST be rejected (isValid: false).
+Step 2: Allow minor spelling typos and provide the corrected canonicalAnswer, but NEVER accept a wrong category or violated constraint.
+Step 3: If valid, rate obscurity from 10 (mainstream/obvious) to 99 (deep-cut niche).`;
+
+      const payload = {
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                text: `Prompt: "${questionText}"\nPlayer Answer: "${cleaned}"\nDouble-check all prompt conditions before deciding.`
+              }
+            ]
+          }
+        ],
+        systemInstruction: {
+          parts: [{ text: systemInstruction }]
+        },
+        generationConfig: {
+          temperature: 0.0,
+          maxOutputTokens: 110,
+          thinkingConfig: { thinkingBudget: 0 },
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              meetsAllConditions: { type: "BOOLEAN" },
+              isValid: { type: "BOOLEAN" },
+              canonicalAnswer: { type: "STRING" },
+              autoCorrected: { type: "BOOLEAN" },
+              nicheScore: { type: "INTEGER" }
+            },
+            required: ["meetsAllConditions", "isValid", "canonicalAnswer", "autoCorrected", "nicheScore"]
+          }
+        }
+      };
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 1800);
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const data = await response.json();
+        const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error("Empty AI response");
+
+        const parsed = JSON.parse(rawJson);
+        const canonical = (parsed.canonicalAnswer || cleaned).trim();
+
+        // Double-check both AI boolean flags AND deterministic prompt constraints on the canonical answer
+        const passesDoubleCheck =
+          Boolean(parsed.isValid) &&
+          Boolean(parsed.meetsAllConditions) &&
+          checkPromptConstraints(canonical, questionText);
+
+        const result = passesDoubleCheck
+          ? {
+              isValid: true,
+              canonicalAnswer: canonical,
+              autoCorrected:
+                Boolean(parsed.autoCorrected) &&
+                canonical.toLowerCase() !== cleaned.toLowerCase(),
+              niche: Math.max(10, Math.min(99, Number(parsed.nicheScore) || 50))
+            }
+          : { isValid: false };
+
+        AI_JUDGE_CACHE.set(cacheKey, result);
+        return result;
+      } catch (err) {
+        clearTimeout(timeoutId);
+        const fallback = evaluateLocally(cleaned, questionText);
+        AI_JUDGE_CACHE.set(cacheKey, fallback);
+        return fallback;
+      }
+    }
+
+    function nicheToYards(niche) {
+      // Maps 10..99 obscurity to ~95..385 yards
+      const clamped = Math.max(10, Math.min(99, niche));
+      return Math.round(90 + ((clamped - 10) / 89) * 295);
+    }
+
+    /* ========================================================================
+       3. 12-BIT / PS1 RETRO WEB AUDIO SYNTHESIZER & SOFT BGM
+       ======================================================================== */
+    let sfxEnabled = true;
+    let bgmEnabled = true;
+    let audioCtx = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    function ensureAudio() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if (bgmEnabled && !bgmTimer && audioCtx) {
+        startBgmLoop();
+      }
+    }
+
+    function playBgmNote(freq, duration, gainVal = 0.028, type = 'sine') {
+      if (!bgmEnabled || !audioCtx || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function startBgmLoop() {
+      if (bgmTimer) return;
+      // Gentle, breezy PS1 golf clubhouse lounge progression (Fmaj7 -> Em7 -> Dm7 -> G13)
+      const chords = [
+        [174.61, 261.63, 329.63, 392.00], // Fmaj9
+        [164.81, 246.94, 293.66, 392.00], // Em7
+        [146.83, 220.00, 261.63, 329.63], // Dm9
+        [196.00, 246.94, 329.63, 349.23]  // G13
+      ];
+      const melody = [
+        523.25, 0, 493.88, 392.00,
+        440.00, 0, 392.00, 329.63,
+        349.23, 392.00, 440.00, 523.25,
+        493.88, 0, 392.00, 0
+      ];
+
+      bgmTimer = setInterval(() => {
+        if (!bgmEnabled || !audioCtx || audioCtx.state !== 'running') return;
+        const bar = Math.floor(bgmStep / 4) % chords.length;
+        const beatInBar = bgmStep % 4;
+        const chord = chords[bar];
+
+        // Warm bass root on beat 0, soft chord pad arpeggio across beats
+        if (beatInBar === 0) {
+          playBgmNote(chord[0], 1.5, 0.032, 'triangle');
+        }
+        playBgmNote(chord[1 + (beatInBar % 3)], 0.85, 0.018, 'sine');
+
+        const melFreq = melody[bgmStep % melody.length];
+        if (melFreq > 0) {
+          playBgmNote(melFreq, 0.65, 0.022, 'triangle');
+        }
+
+        bgmStep = (bgmStep + 1) % 64;
+      }, 420);
+    }
+
+    function playTone(freq, duration, type = 'triangle', gainVal = 0.14, delay = 0) {
+      if (!sfxEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function playSwingSound(yards) {
+      if (!sfxEnabled) return;
+      playTone(180, 0.08, 'sawtooth', 0.12, 0);
+      playTone(520 + yards, 0.14, 'square', 0.14, 0.06);
+      if (yards >= 300) {
+        playTone(660, 0.12, 'triangle', 0.14, 0.22);
+        playTone(880, 0.24, 'triangle', 0.16, 0.34);
+      }
+    }
+
+    function playErrorSound() {
+      playTone(150, 0.12, 'sawtooth', 0.15, 0);
+      playTone(115, 0.18, 'sawtooth', 0.15, 0.1);
+    }
+
+    function playClubhouseBonkSound() {
+      playTone(220, 0.09, 'square', 0.16, 0);
+      playTone(130, 0.22, 'sawtooth', 0.18, 0.08);
+      playTone(95, 0.28, 'triangle', 0.16, 0.24);
+    }
+
+    function playWhiffSound() {
+      if (!sfxEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.28);
+      gain.gain.setValueAtTime(0.01, now);
+      gain.gain.linearRampToValueAtTime(0.18, now + 0.07);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.31);
+
+      playTone(195, 0.14, 'triangle', 0.11, 0.22);
+      playTone(146, 0.20, 'triangle', 0.11, 0.34);
+    }
+
+    /* ========================================================================
+       4. GAME STATE & DAILY LOCKOUT PERSISTENCE
+       ======================================================================== */
+    const utcInfo = getUtcDateInfo();
+    const DAILY_STORAGE_KEY = `THE_RANGE_DAILY_DONE_${utcInfo.isoKey}`;
+
+    const state = {
+      screen: 'menu',
+      mode: 'daily',
+      questions: [],
+      ballIndex: 0,
+      results: [],
+      timeLeft: 14.0,
+      timerRunning: false,
+      checkingAnswer: false,
+      shotResolved: false,
+      lastFrameTime: 0,
+      anim: {
+        active: false,
+        phase: 'idle', // idle | backswing | follow | flight | bounce | done
+        t: 0,
+        targetYards: 0,
+        foulHouse: false,
+        whiffed: false,
+        whiffTimer: 0,
+        speechText: '',
+        speechTimer: 0,
+        ballX: 0,
+        ballY: 0,
+        ballZ: 0,
+        trail: []
+      }
+    };
+
+    function isDailyCompleted() {
+      try {
+        return localStorage.getItem(DAILY_STORAGE_KEY) === 'true';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function markDailyCompleted() {
+      try {
+        localStorage.setItem(DAILY_STORAGE_KEY, 'true');
+      } catch (e) {}
+    }
+
+    function syncMenuAndHeader() {
+      document.getElementById('headerDate').textContent = utcInfo.display;
+      document.getElementById('scorecardDate').textContent = utcInfo.display;
+
+      const btnDaily = document.getElementById('btnStartDaily');
+      const lockNote = document.getElementById('dailyLockStatus');
+      if (isDailyCompleted()) {
+        btnDaily.disabled = true;
+        btnDaily.textContent = 'DAILY 9 DONE';
+        lockNote.textContent = "TODAY'S DAILY 9 IS COMPLETE — PLAY PRACTICE OR RETURN TOMORROW";
+      } else {
+        btnDaily.disabled = false;
+        btnDaily.textContent = 'DAILY 9';
+        lockNote.textContent = '';
+      }
+    }
+
+    function switchScreen(name) {
+      state.screen = name;
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      if (name === 'menu') {
+        document.getElementById('menuScreen').classList.add('active');
+        syncMenuAndHeader();
+      } else if (name === 'game') {
+        document.getElementById('gameScreen').classList.add('active');
+      } else if (name === 'summary') {
+        document.getElementById('summaryScreen').classList.add('active');
+      }
+      resizeCanvases();
+    }
+
+    /* ========================================================================
+       5. ROUND FLOW, 18-SECOND SHOT CLOCK & ANSWER SUBMISSION
+       ======================================================================== */
+    function startRound(mode) {
+      if (mode === 'daily' && isDailyCompleted()) return;
+      ensureAudio();
+      state.mode = mode;
+      state.questions = getQuestionsForMode(mode, utcInfo.isoKey);
+      state.ballIndex = 0;
+      state.results = [];
+      switchScreen('game');
+      setupBall(0);
+    }
+
+    function setupBall(idx) {
+      state.ballIndex = idx;
+      state.timeLeft = 14.0;
+      state.timerRunning = true;
+      state.checkingAnswer = false;
+      state.shotResolved = false;
+
+      state.anim = {
+        active: false,
+        phase: 'idle',
+        t: 0,
+        targetYards: 0,
+        foulHouse: false,
+        whiffed: false,
+        whiffTimer: 0,
+        speechText: '',
+        speechTimer: 0,
+        ballX: 0,
+        ballY: 0,
+        ballZ: 0,
+        trail: []
+      };
+
+      document.getElementById('ballCounter').textContent = `BALL ${idx + 1} / 9`;
+      updateClockDisplay();
+      document.getElementById('questionPrompt').textContent = state.questions[idx];
+
+      const input = document.getElementById('answerInput');
+      input.value = '';
+      input.disabled = false;
+      document.getElementById('btnSwing').disabled = false;
+      document.getElementById('btnNextBall').style.display = 'none';
+
+      const fb = document.getElementById('feedbackMsg');
+      fb.textContent = '';
+      fb.className = 'feedback-msg';
+
+      setTimeout(() => input.focus(), 30);
+    }
+
+    function updateClockDisplay() {
+      const clockEl = document.getElementById('shotClock');
+      const clamped = Math.max(0, state.timeLeft);
+      clockEl.textContent = `${clamped.toFixed(1)}s`;
+      if (clamped <= 5.0) {
+        clockEl.classList.add('urgent');
+      } else {
+        clockEl.classList.remove('urgent');
+      }
+    }
+
+    function triggerTimeoutClubhouseFoul() {
+      if (state.shotResolved) return;
+      state.timerRunning = false;
+      state.checkingAnswer = false;
+      state.shotResolved = true;
+
+      const input = document.getElementById('answerInput');
+      input.disabled = true;
+      document.getElementById('btnSwing').disabled = true;
+
+      state.anim.active = true;
+      state.anim.phase = 'backswing';
+      state.anim.t = 0;
+      state.anim.targetYards = 0;
+      state.anim.foulHouse = false;
+      state.anim.whiffed = true;
+      state.anim.whiffTimer = 0;
+      state.anim.speechText = '';
+      state.anim.speechTimer = 0;
+      state.anim.trail = [];
+
+      setTimeout(() => playWhiffSound(), 200);
+
+      const fb = document.getElementById('feedbackMsg');
+      fb.textContent = 'TIME UP! WHIFFED THE BALL — 0 YDS';
+      fb.className = 'feedback-msg foul';
+
+      state.results.push({
+        question: state.questions[state.ballIndex],
+        answer: '(Time Expired — Whiff)',
+        yards: 0
+      });
+
+      const nextBtn = document.getElementById('btnNextBall');
+      nextBtn.textContent = state.ballIndex === 8 ? 'SCORECARD >' : 'NEXT BALL >';
+      nextBtn.style.display = 'inline-block';
+    }
+
+    async function handleAnswerSubmit(e) {
+      e.preventDefault();
+      if (state.shotResolved || state.checkingAnswer) return;
+
+      const input = document.getElementById('answerInput');
+      const raw = input.value.trim();
+      const fb = document.getElementById('feedbackMsg');
+      const promptBox = document.getElementById('promptBox');
+
+      if (!raw) {
+        playErrorSound();
+        fb.textContent = 'TYPE AN ANSWER BEFORE SWINGING!';
+        fb.className = 'feedback-msg error';
+        promptBox.classList.remove('shake');
+        void promptBox.offsetWidth;
+        promptBox.classList.add('shake');
+        return;
+      }
+
+      // Prevent duplicate answers within the same round
+      const alreadyUsed = state.results.some(
+        r => r.yards > 0 && r.answer.toLowerCase() === raw.toLowerCase()
+      );
+      if (alreadyUsed) {
+        playErrorSound();
+        fb.textContent = `"${raw.toUpperCase()}" ALREADY USED THIS ROUND!`;
+        fb.className = 'feedback-msg error';
+        promptBox.classList.remove('shake');
+        void promptBox.offsetWidth;
+        promptBox.classList.add('shake');
+        return;
+      }
+
+      state.checkingAnswer = true;
+      input.disabled = true;
+      document.getElementById('btnSwing').disabled = true;
+      fb.textContent = 'CHECKING ANSWER...';
+      fb.className = 'feedback-msg';
+
+      const currentQuestion = state.questions[state.ballIndex];
+      const verdict = await evaluateAnswerWithAI(raw, currentQuestion);
+
+      // Guard if timer expired during verification
+      if (state.shotResolved) return;
+      state.checkingAnswer = false;
+
+      if (!verdict || !verdict.isValid) {
+        playErrorSound();
+        input.disabled = false;
+        document.getElementById('btnSwing').disabled = false;
+        input.focus();
+        input.select();
+        fb.textContent = `"${raw.toUpperCase()}" IS NOT A VALID ANSWER — TRY AGAIN!`;
+        fb.className = 'feedback-msg error';
+        promptBox.classList.remove('shake');
+        void promptBox.offsetWidth;
+        promptBox.classList.add('shake');
+        return;
+      }
+
+      // Valid answer -> lock shot clock and launch drive
+      state.timerRunning = false;
+      state.shotResolved = true;
+
+      const yards = nicheToYards(verdict.niche);
+      state.anim.active = true;
+      state.anim.phase = 'backswing';
+      state.anim.t = 0;
+      state.anim.targetYards = yards;
+      state.anim.foulHouse = false;
+      state.anim.speechText = '';
+      state.anim.speechTimer = 0;
+      state.anim.trail = [];
+
+      playSwingSound(yards);
+
+      const fixTag = verdict.autoCorrected ? ` (AUTO-CORRECTED: ${verdict.canonicalAnswer.toUpperCase()})` : '';
+      fb.textContent = `${verdict.canonicalAnswer.toUpperCase()}${fixTag} — ${yards} YARDS!`;
+      fb.className = 'feedback-msg good';
+
+      state.results.push({
+        question: currentQuestion,
+        answer: verdict.canonicalAnswer,
+        yards
+      });
+
+      const nextBtn = document.getElementById('btnNextBall');
+      nextBtn.textContent = state.ballIndex === 8 ? 'SCORECARD >' : 'NEXT BALL >';
+      nextBtn.style.display = 'inline-block';
+    }
+
+    function advanceBallOrFinish() {
+      ensureAudio();
+      if (state.ballIndex < 8) {
+        setupBall(state.ballIndex + 1);
+      } else {
+        finishRound();
+      }
+    }
+
+    function finishRound() {
+      if (state.mode === 'daily') {
+        markDailyCompleted();
+      }
+      renderScorecard();
+      switchScreen('summary');
+    }
+
+    function renderScorecard() {
+      const totalYards = state.results.reduce((sum, r) => sum + r.yards, 0);
+      document.getElementById('scorecardTitle').textContent =
+        state.mode === 'daily' ? 'DAILY 9 SCORECARD' : 'PRACTICE SCORECARD';
+      document.getElementById('scorecardDate').textContent = utcInfo.display;
+      document.getElementById('totalYardageBanner').textContent = `TOTAL DISTANCE: ${totalYards} YDS`;
+
+      const tbody = document.getElementById('scorecardBody');
+      tbody.innerHTML = '';
+      state.results.forEach((row, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${escapeHtml(row.question)}</td>
+          <td>${escapeHtml(row.answer)}</td>
+          <td class="yards-col">${row.yards}Y</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copyScorecardResult() {
+      const totalYards = state.results.reduce((sum, r) => sum + r.yards, 0);
+      const header = `THE RANGE (${utcInfo.display}) — ${state.mode === 'daily' ? 'DAILY 9' : 'PRACTICE'}: ${totalYards} YDS`;
+      const lines = state.results.map((r, i) => `${i + 1}. ${r.answer}: ${r.yards}y`);
+      const text = [header, ...lines].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        const btn = document.getElementById('btnCopyResult');
+        const orig = btn.textContent;
+        btn.textContent = 'COPIED!';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    /* ========================================================================
+       6. PS1 3D DRIVING RANGE CANVAS RENDERER & ANIMATION LOOP
+       ======================================================================== */
+    const menuCanvas = document.getElementById('menuCanvas');
+    const rangeCanvas = document.getElementById('rangeCanvas');
+
+    function resizeCanvases() {
+      [menuCanvas, rangeCanvas].forEach(c => {
+        if (!c || !c.parentElement) return;
+        const rect = c.parentElement.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          // Low-res PS1 internal framebuffer scaled up with pixelated crispness
+          c.width = 480;
+          c.height = 270;
+        }
+      });
+    }
+
+    function drawPS1DrivingRange(ctx, w, h, timeSec, isGameplay) {
+      const horizonY = Math.floor(h * 0.43);
+
+      // 1. Periwinkle-Cobalt PS1 Sky Gradient
+      const skyBands = ['#4464bd', '#4f71ca', '#5c7ed4', '#6d8ee0', '#83a2eb'];
+      const bandH = Math.ceil(horizonY / skyBands.length);
+      skyBands.forEach((col, i) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(0, i * bandH, w, bandH + 1);
+      });
+
+      // Subtle low-poly clouds
+      ctx.fillStyle = 'rgba(235, 242, 255, 0.55)';
+      const cloudShift = (timeSec * 4) % (w + 140);
+      [[60, 28, 54, 10], [240, 20, 68, 12], [390, 34, 48, 9]].forEach(([cx, cy, cw, ch]) => {
+        const x = ((cx + cloudShift) % (w + 120)) - 60;
+        ctx.fillRect(x, cy, cw, ch);
+        ctx.fillRect(x + 8, cy - 5, cw - 16, 6);
+      });
+
+      // 2. Distant Rolling Hills & Mottled Pine Treeline
+      ctx.fillStyle = '#335224';
+      ctx.fillRect(0, horizonY - 22, w, 24);
+
+      for (let tx = -8; tx < w + 16; tx += 11) {
+        const seed = murmurHash3(`tree_${tx}`);
+        const treeH = 18 + (seed % 18);
+        const shade = seed % 3 === 0 ? '#2b4a1c' : seed % 3 === 1 ? '#3b5f26' : '#48702e';
+        ctx.fillStyle = shade;
+        ctx.beginPath();
+        ctx.moveTo(tx, horizonY + 2);
+        ctx.lineTo(tx + 6, horizonY - treeH);
+        ctx.lineTo(tx + 12, horizonY + 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 3. Distant Clubhouse on Far Right-Center Horizon (clean roof, no tower)
+      const houseX = Math.floor(w * 0.72);
+      const houseY = horizonY - 12;
+      ctx.fillStyle = '#d9d4c7';
+      ctx.fillRect(houseX, houseY, 44, 12);
+      ctx.fillStyle = '#7c3429';
+      ctx.beginPath();
+      ctx.moveTo(houseX - 3, houseY);
+      ctx.lineTo(houseX + 22, houseY - 8);
+      ctx.lineTo(houseX + 47, houseY);
+      ctx.closePath();
+      ctx.fill();
+      // Clubhouse windows
+      ctx.fillStyle = '#2d3748';
+      ctx.fillRect(houseX + 6, houseY + 3, 6, 5);
+      ctx.fillRect(houseX + 18, houseY + 3, 8, 5);
+      ctx.fillRect(houseX + 32, houseY + 3, 6, 5);
+
+      // 4. Perspective Turf & Foreshortened Fairway Stripes
+      const turfH = h - horizonY;
+      const numStripes = 16;
+      for (let i = 0; i < numStripes; i++) {
+        const t0 = Math.pow(i / numStripes, 1.55);
+        const t1 = Math.pow((i + 1) / numStripes, 1.55);
+        const y0 = horizonY + t0 * turfH;
+        const y1 = horizonY + t1 * turfH;
+        ctx.fillStyle = i % 2 === 0 ? '#507c2a' : '#5b8a31';
+        ctx.fillRect(0, y0, w, Math.ceil(y1 - y0) + 1);
+      }
+
+      // Subtle mottled PS1 grass dithering
+      ctx.fillStyle = 'rgba(34, 58, 16, 0.22)';
+      for (let gx = 0; gx < w; gx += 16) {
+        for (let gy = horizonY + 6; gy < h; gy += 14) {
+          if (((gx + gy) >> 4) % 2 === 0) {
+            ctx.fillRect(gx, gy, 4, 2);
+          }
+        }
+      }
+
+      // 5. White & Red Striped Range Yardage Poles
+      const markers = [
+        { label: '100', t: 0.25, side: -1 },
+        { label: '200', t: 0.52, side: 1 },
+        { label: '300', t: 0.78, side: -1 }
+      ];
+      markers.forEach(m => {
+        const depth = 1 - m.t;
+        const py = horizonY + Math.pow(depth, 1.55) * (turfH * 0.72);
+        const px = w * 0.52 + m.side * (65 + depth * 125);
+        const poleH = 8 + depth * 12;
+        ctx.fillStyle = '#f5f5f5';
+        ctx.fillRect(px, py - poleH, 2, poleH);
+        ctx.fillStyle = '#d93829';
+        ctx.fillRect(px, py - poleH, 2, Math.max(2, poleH * 0.35));
+      });
+
+      // 6. Tee Box Mat & Extra Practice Balls
+      const teeY = Math.floor(h * 0.78);
+      ctx.fillStyle = '#689b38';
+      ctx.fillRect(0, teeY, w, h - teeY);
+      ctx.fillStyle = '#487024';
+      ctx.fillRect(0, teeY, w, 2);
+
+      // Extra practice balls on tee box
+      [
+        [w * 0.24, teeY + 18, 3],
+        [w * 0.68, teeY + 22, 3.5],
+        [w * 0.73, teeY + 14, 2.5]
+      ].forEach(([bx, by, br]) => {
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath();
+        ctx.ellipse(bx + 1, by + 2, br, br * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f4f6f8';
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 7. PS1 Golfer in 3/4 Rear-Left Profile (Red Shirt, Black Pants, Black Cap)
+      const gx = Math.floor(w * 0.24);
+      const gy = Math.floor(teeY + 26);
+      const ballTeeX = gx + 42;
+      const ballTeeY = gy - 2;
+
+      let swingAngle = 0; // 0 = address, <0 = backswing, >0 = follow-through
+      if (isGameplay && state.anim.active) {
+        if (state.anim.phase === 'backswing') {
+          swingAngle = -Math.min(1, state.anim.t / 0.22) * 2.1;
+        } else {
+          swingAngle = 2.2;
+        }
+      } else if (!isGameplay) {
+        // Gentle idle breathing on main menu
+        swingAngle = Math.sin(timeSec * 2.2) * 0.06;
+      }
+
+      // Golfer Ground Shadow
+      ctx.fillStyle = 'rgba(18, 30, 10, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(gx + 10, gy + 2, 22, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Black Trousers / Legs
+      ctx.fillStyle = '#18191c';
+      ctx.beginPath();
+      ctx.moveTo(gx - 6, gy);
+      ctx.lineTo(gx - 2, gy - 32);
+      ctx.lineTo(gx + 12, gy - 32);
+      ctx.lineTo(gx + 15, gy);
+      ctx.lineTo(gx + 8, gy);
+      ctx.lineTo(gx + 5, gy - 17);
+      ctx.lineTo(gx + 1, gy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Shoes
+      ctx.fillStyle = '#111214';
+      ctx.fillRect(gx - 7, gy - 3, 8, 4);
+      ctx.fillRect(gx + 8, gy - 3, 9, 4);
+
+      // Red Polo Torso
+      ctx.fillStyle = '#cc2e22';
+      ctx.beginPath();
+      ctx.moveTo(gx - 3, gy - 31);
+      ctx.lineTo(gx + 2, gy - 54);
+      ctx.lineTo(gx + 16, gy - 52);
+      ctx.lineTo(gx + 12, gy - 31);
+      ctx.closePath();
+      ctx.fill();
+
+      // Shirt Shading
+      ctx.fillStyle = '#991f16';
+      ctx.fillRect(gx - 2, gy - 48, 5, 16);
+
+      // Head & Black Cap
+      ctx.fillStyle = '#c48f6a';
+      ctx.beginPath();
+      ctx.arc(gx + 12, gy - 59, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#16171a';
+      ctx.beginPath();
+      ctx.arc(gx + 11, gy - 61, 6, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(gx + 11, gy - 61, 10, 2.5); // Cap visor
+
+      // Arms & Golf Club Shaft
+      const shoulderX = gx + 11;
+      const shoulderY = gy - 49;
+      ctx.strokeStyle = '#c48f6a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(shoulderX, shoulderY);
+
+      if (swingAngle <= 0.1) {
+        const handX = shoulderX + 10 + swingAngle * 8;
+        const handY = shoulderY + 16 + swingAngle * 14;
+        ctx.lineTo(handX, handY);
+        ctx.stroke();
+
+        // Club shaft toward ball or backswing
+        const clubEndX = ballTeeX + swingAngle * 28;
+        const clubEndY = ballTeeY + swingAngle * 24;
+        ctx.strokeStyle = '#d4d8de';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(handX, handY);
+        ctx.lineTo(clubEndX, clubEndY);
+        ctx.stroke();
+
+        // Club head
+        ctx.fillStyle = '#2b2e33';
+        ctx.fillRect(clubEndX - 2, clubEndY - 2, 5, 4);
+      } else {
+        // Follow-through over left shoulder
+        const handX = shoulderX - 6;
+        const handY = shoulderY - 12;
+        ctx.lineTo(handX, handY);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#d4d8de';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(handX, handY);
+        ctx.lineTo(handX - 22, handY - 10);
+        ctx.stroke();
+      }
+
+      // 8. Golf Ball (On Tee or In Flight)
+      const showBallOnTee = !isGameplay || !state.anim.active || state.anim.phase === 'backswing' || state.anim.whiffed;
+      if (showBallOnTee) {
+        ctx.fillStyle = '#d93829';
+        ctx.fillRect(ballTeeX - 1, ballTeeY, 2, 3);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ballTeeX, ballTeeY - 1, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (isGameplay && state.anim.active) {
+        // Draw glowing shot tracer ribbon
+        if (state.anim.trail.length > 1) {
+          ctx.strokeStyle = state.anim.foulHouse
+            ? 'rgba(255, 130, 80, 0.8)'
+            : 'rgba(255, 245, 175, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          state.anim.trail.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+        }
+
+        // Ground shadow under flying ball
+        ctx.fillStyle = 'rgba(18, 30, 10, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(state.anim.ballX, state.anim.ballGroundY, 3, 1.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ball sprite
+        const r = Math.max(1.5, 3 - state.anim.progress * 1.4);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(state.anim.ballX, state.anim.ballY, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 8b. Whiff Visual Effect (Wind Swirl & "WHIFF!" Callout over Tee)
+      if (isGameplay && state.anim.whiffed && state.anim.whiffTimer > 0) {
+        const alpha = Math.min(1, state.anim.whiffTimer / 0.45);
+        const progress = 1.6 - state.anim.whiffTimer;
+
+        ctx.save();
+        ctx.strokeStyle = `rgba(235, 245, 255, ${alpha * 0.88})`;
+        ctx.lineWidth = 2;
+
+        // Swinging wind arc above the untouched ball
+        ctx.beginPath();
+        ctx.arc(ballTeeX - 2, ballTeeY - 8, 14 + progress * 5, -0.35, 1.35);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(ballTeeX - 5, ballTeeY - 11, 20 + progress * 6, -0.25, 1.15);
+        ctx.stroke();
+
+        // Floating pixel "WHIFF!" text
+        const textY = ballTeeY - 22 - progress * 8;
+        ctx.font = 'bold 9px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = `rgba(20, 21, 23, ${alpha})`;
+        ctx.fillText('WHIFF!', ballTeeX + 6, textY + 1);
+        ctx.fillStyle = `rgba(255, 195, 107, ${alpha})`;
+        ctx.fillText('WHIFF!', ballTeeX + 5, textY);
+        ctx.restore();
+      }
+
+      // 9. Clubhouse Foul Speech Bubble ("Hey!" or "Ow!")
+      if (isGameplay && state.anim.foulHouse && state.anim.speechTimer > 0) {
+        const bx = houseX + 20;
+        const by = houseY - 26;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#141517';
+        ctx.lineWidth = 2;
+        ctx.fillRect(bx - 22, by - 14, 44, 18);
+        ctx.strokeRect(bx - 22, by - 14, 44, 18);
+
+        // Pointer triangle
+        ctx.beginPath();
+        ctx.moveTo(bx - 4, by + 4);
+        ctx.lineTo(bx, by + 10);
+        ctx.lineTo(bx + 4, by + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#141517';
+        ctx.font = 'bold 10px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(state.anim.speechText, bx, by - 2);
+      }
+
+      // 10. Bottom Olive-Gold PS1 Broadcast HUD Bar (Gameplay Only)
+      if (isGameplay) {
+        const hudH = 26;
+        const hudY = h - hudH;
+        ctx.fillStyle = '#68732a';
+        ctx.fillRect(0, hudY, w, hudH);
+        ctx.fillStyle = '#8d9b3b';
+        ctx.fillRect(0, hudY, w, 2);
+        ctx.fillStyle = '#3c4217';
+        ctx.fillRect(0, h - 2, w, 2);
+
+        // Central 3D Shaded Golf Ball on Red Tee
+        const cx = Math.floor(w * 0.5);
+        const cy = Math.floor(hudY + hudH * 0.48);
+        ctx.fillStyle = '#252814';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#d93829';
+        ctx.fillRect(cx - 2, cy + 5, 4, 5);
+
+        const grad = ctx.createRadialGradient(cx - 3, cy - 3, 1, cx, cy, 8);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.7, '#d4d8de');
+        grad.addColorStop(1, '#7c828c');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 1, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Left HUD Telemetry
+        ctx.fillStyle = '#f5f6eb';
+        ctx.font = 'bold 9px "Press Start 2P", monospace';
+        ctx.textAlign = 'left';
+        const totalSoFar = state.results.reduce((s, r) => s + r.yards, 0);
+        ctx.fillText(`BALL ${state.ballIndex + 1}/9  ${totalSoFar}Y`, 12, hudY + 17);
+
+        // Right HUD Telemetry
+        ctx.textAlign = 'right';
+        const curYards = state.shotResolved
+          ? state.results[state.results.length - 1].yards
+          : 0;
+        ctx.fillText(`SHOT ${curYards}Y`, w - 12, hudY + 17);
+      }
+    }
+
+    function updateShotPhysics(dt, w, h) {
+      if (!state.anim.active) return;
+      state.anim.t += dt;
+
+      const horizonY = Math.floor(h * 0.43);
+      const teeY = Math.floor(h * 0.78);
+      const startX = Math.floor(w * 0.24) + 42;
+      const startY = Math.floor(teeY + 26) - 3;
+
+      if (state.anim.phase === 'backswing') {
+        if (state.anim.t >= 0.22) {
+          if (state.anim.whiffed) {
+            state.anim.phase = 'done';
+            state.anim.whiffTimer = 1.6;
+          } else {
+            state.anim.phase = 'flight';
+            state.anim.t = 0;
+          }
+        }
+        return;
+      }
+
+      if (state.anim.phase === 'flight') {
+        const flightDuration = state.anim.foulHouse ? 0.65 : 1.15;
+        const p = Math.min(1, state.anim.t / flightDuration);
+        state.anim.progress = p;
+
+        let endX, endY, arcPeak;
+        if (state.anim.foulHouse) {
+          endX = Math.floor(w * 0.72) + 20;
+          endY = horizonY - 6;
+          arcPeak = 38;
+        } else {
+          const distNorm = Math.min(1, Math.max(0.15, state.anim.targetYards / 390));
+          endX = w * 0.52 + (distNorm - 0.5) * 35;
+          endY = teeY - distNorm * (teeY - horizonY - 6);
+          arcPeak = 45 + distNorm * 65;
+        }
+
+        const gx = startX + (endX - startX) * p;
+        const gy = startY + (endY - startY) * p;
+        const lift = Math.sin(p * Math.PI) * arcPeak;
+
+        state.anim.ballX = gx;
+        state.anim.ballGroundY = gy;
+        state.anim.ballY = gy - lift;
+        state.anim.trail.push({ x: state.anim.ballX, y: state.anim.ballY });
+        if (state.anim.trail.length > 26) state.anim.trail.shift();
+
+        if (p >= 1) {
+          state.anim.phase = 'done';
+          if (state.anim.foulHouse) {
+            state.anim.speechTimer = 3.2;
+          }
+        }
+      } else if (state.anim.phase === 'done') {
+        if (state.anim.speechTimer > 0) {
+          state.anim.speechTimer = Math.max(0, state.anim.speechTimer - dt);
+        }
+        if (state.anim.whiffTimer > 0) {
+          state.anim.whiffTimer = Math.max(0, state.anim.whiffTimer - dt);
+        }
+      }
+    }
+
+    function animate(nowMs) {
+      if (!state.lastFrameTime) state.lastFrameTime = nowMs;
+      const dt = Math.min(0.05, (nowMs - state.lastFrameTime) / 1000);
+      state.lastFrameTime = nowMs;
+      const timeSec = nowMs / 1000;
+
+      if (state.screen === 'menu') {
+        const ctx = menuCanvas.getContext('2d');
+        if (ctx) {
+          drawPS1DrivingRange(ctx, menuCanvas.width, menuCanvas.height, timeSec, false);
+        }
+      } else if (state.screen === 'game') {
+        if (state.timerRunning && !state.checkingAnswer && !state.shotResolved) {
+          state.timeLeft -= dt;
+          if (state.timeLeft <= 0) {
+            state.timeLeft = 0;
+            updateClockDisplay();
+            triggerTimeoutClubhouseFoul();
+          } else {
+            updateClockDisplay();
+          }
+        }
+
+        const ctx = rangeCanvas.getContext('2d');
+        if (ctx) {
+          updateShotPhysics(dt, rangeCanvas.width, rangeCanvas.height);
+          drawPS1DrivingRange(ctx, rangeCanvas.width, rangeCanvas.height, timeSec, true);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    /* ========================================================================
+       7. EVENT WIRING & INITIALIZATION
+       ======================================================================== */
+    function wireControls() {
+      // Unlock audio & start soft soundtrack on first user interaction anywhere
+      const unlockOnce = () => {
+        ensureAudio();
+        window.removeEventListener('pointerdown', unlockOnce);
+        window.removeEventListener('keydown', unlockOnce);
+      };
+      window.addEventListener('pointerdown', unlockOnce);
+      window.addEventListener('keydown', unlockOnce);
+
+      document.getElementById('btnSfxToggle').addEventListener('click', (e) => {
+        sfxEnabled = !sfxEnabled;
+        e.target.textContent = sfxEnabled ? 'SFX:ON' : 'SFX:OFF';
+        if (sfxEnabled) playTone(520, 0.08, 'square', 0.1);
+      });
+
+      document.getElementById('btnBgmToggle').addEventListener('click', (e) => {
+        bgmEnabled = !bgmEnabled;
+        e.target.textContent = bgmEnabled ? 'BGM:ON' : 'BGM:OFF';
+        if (bgmEnabled) {
+          ensureAudio();
+        }
+      });
+
+      document.getElementById('btnStartDaily').addEventListener('click', () => startRound('daily'));
+      document.getElementById('btnStartPractice').addEventListener('click', () => startRound('practice'));
+      document.getElementById('answerForm').addEventListener('submit', handleAnswerSubmit);
+      document.getElementById('btnNextBall').addEventListener('click', advanceBallOrFinish);
+      document.getElementById('btnCopyResult').addEventListener('click', copyScorecardResult);
+      document.getElementById('btnPlayPracticeAfter').addEventListener('click', () => startRound('practice'));
+      document.getElementById('btnBackMenu').addEventListener('click', () => switchScreen('menu'));
+
+      window.addEventListener('resize', resizeCanvases);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      wireControls();
+      syncMenuAndHeader();
+      switchScreen('menu');
+      resizeCanvases();
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
