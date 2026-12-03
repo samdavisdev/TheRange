@@ -719,7 +719,7 @@
 
   <script>
     /* ========================================================================
-       1. DETERMINISTIC PRNG, GLOBAL UTC DATE SEED & 999-QUESTION POOL
+1. DETERMINISTIC PRNG, GLOBAL UTC DATE SEED & 999-QUESTION POOL
        ======================================================================== */
     function getUtcDateInfo() {
       const now = new Date();
@@ -1005,7 +1005,7 @@
     }
 
     /* ========================================================================
-       2. WEB AUDIO 16-BIT SFX & SOFT RELAXING GOLF BGM SYNTHESIZER
+2. WEB AUDIO 16-BIT SFX & SOFT RELAXING GOLF BGM SYNTHESIZER
        ======================================================================== */
     let audioCtx = null;
     let sfxEnabled = true;
@@ -1115,7 +1115,7 @@
     }
 
     /* ========================================================================
-       3. INTELLIGENT AI REFEREE, CONSTRAINT DOUBLE-CHECKER & YARDAGE PHYSICS
+3. INTELLIGENT AI REFEREE, CONSTRAINT DOUBLE-CHECKER & YARDAGE PHYSICS
        ======================================================================== */
     function checkPromptConstraints(answer, question) {
       const cleanAns = answer.trim();
@@ -1271,7 +1271,7 @@
     }
 
     /* ========================================================================
-       4. GAME STATE, MENU TIERS, DAILY LOCKOUT & 4-PLAYER PEERJS MULTIPLAYER
+4. GAME STATE, MENU TIERS, DAILY LOCKOUT & 4-PLAYER PEERJS MULTIPLAYER
        ======================================================================== */
     const utcInfo = getUtcDateInfo();
     const DAILY_STORAGE_KEY = `THE_RANGE_DAILY_DONE_${utcInfo.isoKey}`;
@@ -1830,7 +1830,7 @@
     }
 
     /* ========================================================================
-       5. ROUND FLOW, 16-SECOND SHOT CLOCK & ANSWER SUBMISSION
+5. ROUND FLOW, 16-SECOND SHOT CLOCK & ANSWER SUBMISSION
        ======================================================================== */
     function startRound(mode) {
       if (mode === 'daily' && isDailyCompleted()) return;
@@ -2235,7 +2235,7 @@
     }
 
     /* ========================================================================
-       6. PS1 3D DRIVING RANGE CANVAS RENDERER (SINGLE & MULTI-GOLFER SUPPORT)
+6. PS1 3D DRIVING RANGE CANVAS RENDERER (SINGLE & MULTI-GOLFER SUPPORT)
        ======================================================================== */
     const menuCanvas = document.getElementById('menuCanvas');
     const rangeCanvas = document.getElementById('rangeCanvas');
@@ -2727,7 +2727,7 @@
     }
 
     /* ========================================================================
-       7. EVENT WIRING & INITIALIZATION
+7. EVENT WIRING & INITIALIZATION
        ======================================================================== */
     function wireControls() {
       // Unlock audio & start soft soundtrack on first user interaction anywhere
