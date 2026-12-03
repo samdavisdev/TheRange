@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Range</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --ps-bg: #1e2022;
@@ -34,7 +31,7 @@
     body {
       background-color: var(--ps-bg);
       color: var(--ps-ink);
-      font-family: 'Chakra Petch', sans-serif;
+      font-family: 'Chakra Petch', 'Courier New', monospace;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -259,124 +256,6 @@
       margin-top: 2px;
     }
 
-    .menu-back-link {
-      font-family: 'Silkscreen', monospace;
-      font-size: 0.72rem;
-      color: var(--ps-muted);
-      background: none;
-      border: none;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    .menu-back-link:hover {
-      color: var(--ps-ink);
-    }
-
-    /* Multiplayer Lobby Box */
-    .lobby-panel {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .lobby-code-box {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 1.35rem;
-      letter-spacing: 6px;
-      color: var(--ps-gold);
-      padding: 12px 20px;
-      text-align: center;
-    }
-
-    .lobby-join-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .code-input {
-      width: 150px;
-      text-align: center;
-      text-transform: uppercase;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 1.05rem;
-      letter-spacing: 4px;
-      padding: 11px 12px;
-      color: #ffffff;
-      background: #181a1c;
-      border-top: 3px solid #101113;
-      border-left: 3px solid #101113;
-      border-right: 3px solid #63676e;
-      border-bottom: 3px solid #63676e;
-      outline: none;
-      user-select: text;
-    }
-
-    .name-input {
-      width: 190px;
-      text-align: center;
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 700;
-      font-size: 0.98rem;
-      padding: 9px 12px;
-      color: #ffffff;
-      background: #181a1c;
-      border-top: 3px solid #101113;
-      border-left: 3px solid #101113;
-      border-right: 3px solid #63676e;
-      border-bottom: 3px solid #63676e;
-      outline: none;
-      user-select: text;
-    }
-
-    .roster-grid {
-      width: 100%;
-      max-width: 560px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 8px;
-    }
-
-    .roster-slot {
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: 'Silkscreen', monospace;
-      font-size: 0.78rem;
-    }
-
-    .swatch-dot {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      margin-right: 8px;
-      border: 2px solid #141517;
-      vertical-align: middle;
-    }
-
-    /* Multiplayer Live Ticker during Gameplay */
-    .mp-ticker {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
-      padding: 8px 10px;
-      font-family: 'Silkscreen', monospace;
-      font-size: 0.75rem;
-    }
-
-    .mp-ticker-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
     /* Gameplay Prompt Box */
     .prompt-panel {
       padding: 14px 16px;
@@ -597,53 +476,12 @@
       </div>
       <div class="menu-card ps1-box">
         <div class="menu-buttons">
-          <button id="btnMenuLeft" class="btn-ps1-grey menu-btn-large" type="button">DAILY 9</button>
-          <button id="btnMenuRight" class="btn-ps1-grey menu-btn-large" type="button">OTHER MODES</button>
+          <button id="btnDailyMode" class="btn-ps1-grey menu-btn-large" type="button">DAILY 9</button>
+          <button id="btnPracticeMode" class="btn-ps1-grey menu-btn-large" type="button">PRACTICE</button>
         </div>
-        <button id="btnMenuBackTier" class="menu-back-link" type="button" style="display: none;">&lt; BACK</button>
         <div id="dailyLockStatus" class="daily-lock-note"></div>
       </div>
       <div class="menu-credit">Game By Sam Davis</div>
-    </section>
-
-    <!-- MULTIPLAYER LOBBY SCREEN -->
-    <section id="lobbyScreen" class="screen">
-      <div class="lobby-panel ps1-box">
-        <div id="lobbyHeading" class="scorecard-title">MULTIPLAYER LOBBY</div>
-
-        <!-- Join Code Entry (visible when joining) -->
-        <div id="joinEntryBlock" class="lobby-join-row" style="display: none;">
-          <input id="playerNameJoinInput" class="name-input" type="text" placeholder="YOUR NAME" maxlength="12" />
-          <input id="lobbyCodeInput" class="code-input" type="text" placeholder="ABCD" maxlength="4" />
-          <button id="btnConfirmJoin" class="btn-ps1-grey swing-btn" type="button">JOIN</button>
-        </div>
-
-        <!-- Active Lobby Room View (visible once created or joined) -->
-        <div id="activeRoomBlock" style="display: none; width: 100%; flex-direction: column; align-items: center; gap: 12px;">
-          <div style="font-family: 'Silkscreen', monospace; font-size: 0.76rem; color: var(--ps-muted);">
-            ROOM CODE (MAX 4 PLAYERS)
-          </div>
-          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;">
-            <div id="lobbyCodeDisplay" class="lobby-code-box ps1-inset">----</div>
-            <button id="btnCopyLobbyCode" class="btn-ps1-grey toggle-mini" type="button">COPY</button>
-          </div>
-
-          <div class="lobby-join-row">
-            <input id="playerNameHostInput" class="name-input" type="text" placeholder="YOUR NAME" maxlength="12" />
-          </div>
-
-          <div id="lobbyRoster" class="roster-grid"></div>
-
-          <div class="menu-buttons">
-            <button id="btnStartMpMatch" class="btn-ps1-grey menu-btn-large" type="button" style="display: none;">
-              START ROUND (9 BALLS)
-            </button>
-          </div>
-        </div>
-
-        <div id="lobbyStatusMsg" class="daily-lock-note"></div>
-        <button id="btnLeaveLobby" class="menu-back-link" type="button">&lt; LEAVE LOBBY</button>
-      </div>
     </section>
 
     <!-- GAMEPLAY SCREEN -->
@@ -651,8 +489,6 @@
       <div class="viewport-wrap ps1-box">
         <canvas id="rangeCanvas"></canvas>
       </div>
-
-      <div id="mpLiveTicker" class="mp-ticker ps1-box" style="display: none;"></div>
 
       <div id="promptBox" class="prompt-panel ps1-box">
         <div class="prompt-top-row">
@@ -719,7 +555,7 @@
 
   <script>
     /* ========================================================================
-1. DETERMINISTIC PRNG, GLOBAL UTC DATE SEED & 999-QUESTION POOL
+       1. DETERMINISTIC PRNG, GLOBAL UTC DATE SEED & 999-QUESTION POOL
        ======================================================================== */
     function getUtcDateInfo() {
       const now = new Date();
@@ -1005,7 +841,7 @@
     }
 
     /* ========================================================================
-2. WEB AUDIO 16-BIT SFX & SOFT RELAXING GOLF BGM SYNTHESIZER
+       2. WEB AUDIO 16-BIT SFX & SOFT RELAXING GOLF BGM SYNTHESIZER
        ======================================================================== */
     let audioCtx = null;
     let sfxEnabled = true;
@@ -1115,7 +951,7 @@
     }
 
     /* ========================================================================
-3. INTELLIGENT AI REFEREE, CONSTRAINT DOUBLE-CHECKER & YARDAGE PHYSICS
+       3. INTELLIGENT AI REFEREE, CONSTRAINT DOUBLE-CHECKER & YARDAGE PHYSICS
        ======================================================================== */
     function checkPromptConstraints(answer, question) {
       const cleanAns = answer.trim();
@@ -1271,7 +1107,7 @@
     }
 
     /* ========================================================================
-4. GAME STATE, MENU TIERS, DAILY LOCKOUT & 4-PLAYER PEERJS MULTIPLAYER
+       4. GAME STATE, MENU TIERS, DAILY LOCKOUT & 4-PLAYER PEERJS MULTIPLAYER
        ======================================================================== */
     const utcInfo = getUtcDateInfo();
     const DAILY_STORAGE_KEY = `THE_RANGE_DAILY_DONE_${utcInfo.isoKey}`;
@@ -1328,7 +1164,7 @@
 
     function isDailyCompleted() {
       try {
-        return localStorage.getItem(DAILY_STORAGE_KEY) === 'true';
+        return window.localStorage && window.localStorage.getItem(DAILY_STORAGE_KEY) === 'true';
       } catch (e) {
         return false;
       }
@@ -1336,7 +1172,9 @@
 
     function markDailyCompleted() {
       try {
-        localStorage.setItem(DAILY_STORAGE_KEY, 'true');
+        if (window.localStorage) {
+          window.localStorage.setItem(DAILY_STORAGE_KEY, 'true');
+        }
       } catch (e) {}
     }
 
@@ -1830,7 +1668,7 @@
     }
 
     /* ========================================================================
-5. ROUND FLOW, 16-SECOND SHOT CLOCK & ANSWER SUBMISSION
+       5. ROUND FLOW, 16-SECOND SHOT CLOCK & ANSWER SUBMISSION
        ======================================================================== */
     function startRound(mode) {
       if (mode === 'daily' && isDailyCompleted()) return;
@@ -2235,7 +2073,7 @@
     }
 
     /* ========================================================================
-6. PS1 3D DRIVING RANGE CANVAS RENDERER (SINGLE & MULTI-GOLFER SUPPORT)
+       6. PS1 3D DRIVING RANGE CANVAS RENDERER (SINGLE & MULTI-GOLFER SUPPORT)
        ======================================================================== */
     const menuCanvas = document.getElementById('menuCanvas');
     const rangeCanvas = document.getElementById('rangeCanvas');
@@ -2694,40 +2532,861 @@
     }
 
     function animate(nowMs) {
-      if (!state.lastFrameTime) state.lastFrameTime = nowMs;
-      const dt = Math.min(0.05, (nowMs - state.lastFrameTime) / 1000);
-      state.lastFrameTime = nowMs;
-      const timeSec = nowMs / 1000;
+      try {
+        if (!state.lastFrameTime) state.lastFrameTime = nowMs;
+        const dt = Math.min(0.05, Math.max(0, (nowMs - state.lastFrameTime) / 1000));
+        state.lastFrameTime = nowMs;
+        const timeSec = nowMs / 1000;
 
-      if (state.screen === 'menu') {
-        const ctx = menuCanvas.getContext('2d');
-        if (ctx) {
-          drawPS1DrivingRange(ctx, menuCanvas.width, menuCanvas.height, timeSec, false);
-        }
-      } else if (state.screen === 'game') {
-        if (state.timerRunning && !state.checkingAnswer && !state.shotResolved) {
-          state.timeLeft -= dt;
-          if (state.timeLeft <= 0) {
-            state.timeLeft = 0;
-            updateClockDisplay();
-            triggerTimeoutClubhouseFoul();
-          } else {
-            updateClockDisplay();
+        if (state.screen === 'menu') {
+          const ctx = menuCanvas && menuCanvas.getContext('2d');
+          if (ctx) {
+            drawPS1DrivingRange(ctx, menuCanvas.width || 480, menuCanvas.height || 270, timeSec, false);
+          }
+        } else if (state.screen === 'game') {
+          if (state.timerRunning && !state.checkingAnswer && !state.shotResolved) {
+            state.timeLeft -= dt;
+            if (state.timeLeft <= 0) {
+              state.timeLeft = 0;
+              updateClockDisplay();
+              triggerTimeoutClubhouseFoul();
+            } else {
+              updateClockDisplay();
+            }
+          }
+
+          const ctx = rangeCanvas && rangeCanvas.getContext('2d');
+          if (ctx) {
+            const rw = rangeCanvas.width || 480;
+            const rh = rangeCanvas.height || 270;
+            updateShotPhysics(dt, rw, rh);
+            drawPS1DrivingRange(ctx, rw, rh, timeSec, true);
           }
         }
-
-        const ctx = rangeCanvas.getContext('2d');
-        if (ctx) {
-          updateShotPhysics(dt, rangeCanvas.width, rangeCanvas.height);
-          drawPS1DrivingRange(ctx, rangeCanvas.width, rangeCanvas.height, timeSec, true);
-        }
+      } catch (err) {
+        console.error('Frame error:', err);
       }
 
       requestAnimationFrame(animate);
     }
 
     /* ========================================================================
-7. EVENT WIRING & INITIALIZATION
+       4. GAME STATE & DAILY LOCKOUT
+       ======================================================================== */
+    const utcInfo = getUtcDateInfo();
+    const DAILY_STORAGE_KEY = `THE_RANGE_DAILY_DONE_${utcInfo.isoKey}`;
+
+    const SOLO_OUTFIT = {
+      shirt: '#cc2e22',
+      shirtShade: '#991f16',
+      pants: '#18191c',
+      cap: '#16171a',
+      tracer: 'rgba(255, 110, 95, 0.9)'
+    };
+
+    const state = {
+      screen: 'menu',
+      mode: 'daily',
+      questions: [],
+      ballIndex: 0,
+      results: [],
+      timeLeft: 16.0,
+      timerRunning: false,
+      checkingAnswer: false,
+      shotResolved: false,
+      lastFrameTime: 0,
+      anim: {
+        active: false,
+        phase: 'idle',
+        t: 0,
+        targetYards: 0,
+        foulHouse: false,
+        whiffed: false,
+        whiffTimer: 0,
+        speechText: '',
+        speechTimer: 0,
+        ballX: 0,
+        ballY: 0,
+        ballGroundY: 0,
+        progress: 0,
+        trail: []
+      }
+    };
+
+    function isDailyCompleted() {
+      try {
+        return window.localStorage && window.localStorage.getItem(DAILY_STORAGE_KEY) === 'true';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function markDailyCompleted() {
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(DAILY_STORAGE_KEY, 'true');
+        }
+      } catch (e) {}
+    }
+
+    function syncMenuAndHeader() {
+      document.getElementById('headerDate').textContent = utcInfo.display;
+      document.getElementById('scorecardDate').textContent = utcInfo.display;
+
+      const btnDaily = document.getElementById('btnDailyMode');
+      const btnPractice = document.getElementById('btnPracticeMode');
+      const lockNote = document.getElementById('dailyLockStatus');
+
+      btnPractice.disabled = false;
+      btnPractice.textContent = 'PRACTICE';
+
+      if (isDailyCompleted()) {
+        btnDaily.disabled = true;
+        btnDaily.textContent = 'DAILY 9 DONE';
+        lockNote.textContent = "TODAY'S DAILY 9 IS COMPLETE — PLAY PRACTICE OR RETURN TOMORROW";
+      } else {
+        btnDaily.disabled = false;
+        btnDaily.textContent = 'DAILY 9';
+        lockNote.textContent = '';
+      }
+    }
+
+    function switchScreen(name) {
+      state.screen = name;
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      if (name === 'menu') {
+        document.getElementById('menuScreen').classList.add('active');
+        syncMenuAndHeader();
+      } else if (name === 'game') {
+        document.getElementById('gameScreen').classList.add('active');
+      } else if (name === 'summary') {
+        document.getElementById('summaryScreen').classList.add('active');
+      }
+      resizeCanvases();
+    }
+
+    /* ========================================================================
+       5. ROUND FLOW, 16-SECOND SHOT CLOCK & ANSWER SUBMISSION
+       ======================================================================== */
+    function startRound(mode) {
+      if (mode === 'daily' && isDailyCompleted()) return;
+      ensureAudio();
+      state.mode = mode;
+      state.questions = getQuestionsForMode(mode, utcInfo.isoKey);
+      state.ballIndex = 0;
+      state.results = [];
+      switchScreen('game');
+      setupBall(0);
+    }
+
+    function setupBall(idx) {
+      state.ballIndex = idx;
+      state.timeLeft = 16.0;
+      state.timerRunning = true;
+      state.checkingAnswer = false;
+      state.shotResolved = false;
+
+      state.anim = {
+        active: false,
+        phase: 'idle',
+        t: 0,
+        targetYards: 0,
+        foulHouse: false,
+        whiffed: false,
+        whiffTimer: 0,
+        speechText: '',
+        speechTimer: 0,
+        ballX: 0,
+        ballY: 0,
+        ballGroundY: 0,
+        progress: 0,
+        trail: []
+      };
+
+      document.getElementById('ballCounter').textContent = `BALL ${idx + 1} / 9`;
+      updateClockDisplay();
+      document.getElementById('questionPrompt').textContent = state.questions[idx];
+
+      const input = document.getElementById('answerInput');
+      input.value = '';
+      input.disabled = false;
+      document.getElementById('btnSwing').disabled = false;
+      document.getElementById('btnNextBall').style.display = 'none';
+
+      const fb = document.getElementById('feedbackMsg');
+      fb.textContent = '';
+      fb.className = 'feedback-msg';
+
+      setTimeout(() => input.focus(), 30);
+    }
+
+    function updateClockDisplay() {
+      const clockEl = document.getElementById('shotClock');
+      const clamped = Math.max(0, state.timeLeft);
+      clockEl.textContent = `${clamped.toFixed(1)}s`;
+      if (clamped <= 5.0) {
+        clockEl.classList.add('urgent');
+      } else {
+        clockEl.classList.remove('urgent');
+      }
+    }
+
+    function triggerTimeoutClubhouseFoul() {
+      if (state.shotResolved) return;
+      state.timerRunning = false;
+      state.checkingAnswer = false;
+      state.shotResolved = true;
+
+      const input = document.getElementById('answerInput');
+      input.disabled = true;
+      document.getElementById('btnSwing').disabled = true;
+
+      state.anim.active = true;
+      state.anim.phase = 'backswing';
+      state.anim.t = 0;
+      state.anim.targetYards = 0;
+      state.anim.foulHouse = false;
+      state.anim.whiffed = true;
+      state.anim.whiffTimer = 0;
+      state.anim.speechText = '';
+      state.anim.speechTimer = 0;
+      state.anim.trail = [];
+
+      setTimeout(() => playWhiffSound(), 200);
+
+      const fb = document.getElementById('feedbackMsg');
+      fb.textContent = 'TIME UP! WHIFFED THE BALL — 0 YDS';
+      fb.className = 'feedback-msg foul';
+
+      state.results.push({
+        question: state.questions[state.ballIndex],
+        answer: '(Time Expired — Whiff)',
+        yards: 0
+      });
+
+      const nextBtn = document.getElementById('btnNextBall');
+      nextBtn.textContent = state.ballIndex === 8 ? 'SCORECARD >' : 'NEXT BALL >';
+      nextBtn.style.display = 'inline-block';
+    }
+
+    async function handleAnswerSubmit(e) {
+      e.preventDefault();
+      if (state.shotResolved || state.checkingAnswer) return;
+
+      const input = document.getElementById('answerInput');
+      const raw = input.value.trim();
+      const fb = document.getElementById('feedbackMsg');
+      const promptBox = document.getElementById('promptBox');
+
+      if (!raw) {
+        playErrorSound();
+        fb.textContent = 'TYPE AN ANSWER BEFORE SWINGING!';
+        fb.className = 'feedback-msg error';
+        promptBox.classList.remove('shake');
+        void promptBox.offsetWidth;
+        promptBox.classList.add('shake');
+        return;
+      }
+
+      // Prevent duplicate answers within the same round
+      const alreadyUsed = state.results.some(
+        r => r.yards > 0 && r.answer.toLowerCase() === raw.toLowerCase()
+      );
+      if (alreadyUsed) {
+        playErrorSound();
+        fb.textContent = `"${raw.toUpperCase()}" ALREADY USED THIS ROUND!`;
+        fb.className = 'feedback-msg error';
+        promptBox.classList.remove('shake');
+        void promptBox.offsetWidth;
+        promptBox.classList.add('shake');
+        return;
+      }
+
+      state.checkingAnswer = true;
+      input.disabled = true;
+      document.getElementById('btnSwing').disabled = true;
+      fb.textContent = 'CHECKING ANSWER...';
+      fb.className = 'feedback-msg';
+
+      const currentQuestion = state.questions[state.ballIndex];
+      const verdict = await evaluateAnswerWithAI(raw, currentQuestion);
+
+      // Guard if timer expired during verification
+      if (state.shotResolved) return;
+      state.checkingAnswer = false;
+
+      if (!verdict || !verdict.isValid) {
+        playErrorSound();
+        input.disabled = false;
+        document.getElementById('btnSwing').disabled = false;
+        input.focus();
+        input.select();
+        fb.textContent = `"${raw.toUpperCase()}" IS NOT A VALID ANSWER — TRY AGAIN!`;
+        fb.className = 'feedback-msg error';
+        promptBox.classList.remove('shake');
+        void promptBox.offsetWidth;
+        promptBox.classList.add('shake');
+        return;
+      }
+
+      // Valid answer -> lock shot clock and launch drive
+      state.timerRunning = false;
+      state.shotResolved = true;
+
+      const yards = nicheToYards(verdict.niche, state.timeLeft);
+      state.anim.active = true;
+      state.anim.phase = 'backswing';
+      state.anim.t = 0;
+      state.anim.targetYards = yards;
+      state.anim.foulHouse = false;
+      state.anim.whiffed = false;
+      state.anim.speechText = '';
+      state.anim.speechTimer = 0;
+      state.anim.trail = [];
+
+      playSwingSound(yards);
+
+      const fixTag = verdict.autoCorrected ? ` (AUTO-CORRECTED: ${verdict.canonicalAnswer.toUpperCase()})` : '';
+      fb.textContent = `${verdict.canonicalAnswer.toUpperCase()}${fixTag} — ${yards} YARDS!`;
+      fb.className = 'feedback-msg good';
+
+      state.results.push({
+        question: currentQuestion,
+        answer: verdict.canonicalAnswer,
+        yards
+      });
+
+      const nextBtn = document.getElementById('btnNextBall');
+      nextBtn.textContent = state.ballIndex === 8 ? 'SCORECARD >' : 'NEXT BALL >';
+      nextBtn.style.display = 'inline-block';
+    }
+
+    function advanceBallOrFinish() {
+      ensureAudio();
+      if (state.ballIndex < 8) {
+        setupBall(state.ballIndex + 1);
+      } else {
+        finishRound();
+      }
+    }
+
+    function finishRound() {
+      if (state.mode === 'daily') {
+        markDailyCompleted();
+      }
+      renderScorecard();
+      switchScreen('summary');
+    }
+
+    function renderScorecard() {
+      const thead = document.getElementById('scorecardHead');
+      const tbody = document.getElementById('scorecardBody');
+      tbody.innerHTML = '';
+
+      const totalYards = state.results.reduce((sum, r) => sum + r.yards, 0);
+      document.getElementById('scorecardTitle').textContent =
+        state.mode === 'daily' ? 'DAILY 9 SCORECARD' : 'PRACTICE SCORECARD';
+      document.getElementById('scorecardDate').textContent = utcInfo.display;
+      document.getElementById('totalYardageBanner').textContent = `TOTAL DISTANCE: ${totalYards} YDS`;
+
+      thead.innerHTML = `
+        <tr>
+          <th>#</th>
+          <th>PROMPT</th>
+          <th>ANSWER</th>
+          <th style="text-align:right;">DIST</th>
+        </tr>
+      `;
+
+      state.results.forEach((row, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${escapeHtml(row.question)}</td>
+          <td>${escapeHtml(row.answer)}</td>
+          <td class="yards-col">${row.yards}Y</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copyScorecardResult() {
+      const totalYards = state.results.reduce((sum, r) => sum + r.yards, 0);
+      const header = `THE RANGE (${utcInfo.display}) — ${state.mode === 'daily' ? 'DAILY 9' : 'PRACTICE'}: ${totalYards} YDS`;
+      const lines = state.results.map((r, i) => `${i + 1}. ${r.answer}: ${r.yards}y`);
+      const text = [header, ...lines].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        const btn = document.getElementById('btnCopyResult');
+        const orig = btn.textContent;
+        btn.textContent = 'COPIED!';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    /* ========================================================================
+       6. PS1 3D DRIVING RANGE CANVAS RENDERER
+       ======================================================================== */
+    const menuCanvas = document.getElementById('menuCanvas');
+    const rangeCanvas = document.getElementById('rangeCanvas');
+
+    function resizeCanvases() {
+      [menuCanvas, rangeCanvas].forEach(c => {
+        if (!c || !c.parentElement) return;
+        const rect = c.parentElement.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          c.width = 480;
+          c.height = 270;
+        }
+      });
+    }
+
+    function getGolferTeeCoords(w, teeY) {
+      const gx = Math.floor(w * 0.24);
+      const gy = Math.floor(teeY + 26);
+      return { gx, gy, ballTeeX: gx + 42, ballTeeY: gy - 2 };
+    }
+
+    function drawGolferAndShot(ctx, gx, gy, ballTeeX, ballTeeY, outfit, animObj, timeSec, isGameplay) {
+      let swingAngle = 0;
+      if (isGameplay && animObj && animObj.active) {
+        if (animObj.phase === 'backswing') {
+          swingAngle = -Math.min(1, animObj.t / 0.22) * 2.1;
+        } else {
+          swingAngle = 2.2;
+        }
+      } else if (!isGameplay) {
+        swingAngle = Math.sin(timeSec * 2.2) * 0.06;
+      }
+
+      // Ground Shadow
+      ctx.fillStyle = 'rgba(18, 30, 10, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(gx + 10, gy + 2, 20, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Trousers / Legs
+      ctx.fillStyle = outfit.pants;
+      ctx.beginPath();
+      ctx.moveTo(gx - 6, gy);
+      ctx.lineTo(gx - 2, gy - 32);
+      ctx.lineTo(gx + 12, gy - 32);
+      ctx.lineTo(gx + 15, gy);
+      ctx.lineTo(gx + 8, gy);
+      ctx.lineTo(gx + 5, gy - 17);
+      ctx.lineTo(gx + 1, gy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Shoes
+      ctx.fillStyle = '#111214';
+      ctx.fillRect(gx - 7, gy - 3, 8, 4);
+      ctx.fillRect(gx + 8, gy - 3, 9, 4);
+
+      // Polo Torso
+      ctx.fillStyle = outfit.shirt;
+      ctx.beginPath();
+      ctx.moveTo(gx - 3, gy - 31);
+      ctx.lineTo(gx + 2, gy - 54);
+      ctx.lineTo(gx + 16, gy - 52);
+      ctx.lineTo(gx + 12, gy - 31);
+      ctx.closePath();
+      ctx.fill();
+
+      // Shirt Shading
+      ctx.fillStyle = outfit.shirtShade;
+      ctx.fillRect(gx - 2, gy - 48, 5, 16);
+
+      // Head & Cap
+      ctx.fillStyle = '#c48f6a';
+      ctx.beginPath();
+      ctx.arc(gx + 12, gy - 59, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = outfit.cap;
+      ctx.beginPath();
+      ctx.arc(gx + 11, gy - 61, 6, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(gx + 11, gy - 61, 10, 2.5);
+
+      // Arms & Golf Club Shaft
+      const shoulderX = gx + 11;
+      const shoulderY = gy - 49;
+      ctx.strokeStyle = '#c48f6a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(shoulderX, shoulderY);
+
+      if (swingAngle <= 0.1) {
+        const handX = shoulderX + 10 + swingAngle * 8;
+        const handY = shoulderY + 16 + swingAngle * 14;
+        ctx.lineTo(handX, handY);
+        ctx.stroke();
+
+        const clubEndX = ballTeeX + swingAngle * 26;
+        const clubEndY = ballTeeY + swingAngle * 22;
+        ctx.strokeStyle = '#d4d8de';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(handX, handY);
+        ctx.lineTo(clubEndX, clubEndY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#2b2e33';
+        ctx.fillRect(clubEndX - 2, clubEndY - 2, 5, 4);
+      } else {
+        const handX = shoulderX - 6;
+        const handY = shoulderY - 12;
+        ctx.lineTo(handX, handY);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#d4d8de';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(handX, handY);
+        ctx.lineTo(handX - 22, handY - 10);
+        ctx.stroke();
+      }
+
+      // Golf Ball (On Tee or In Flight)
+      const showBallOnTee = !isGameplay || !animObj || !animObj.active || animObj.phase === 'backswing' || animObj.whiffed;
+      if (showBallOnTee) {
+        ctx.fillStyle = '#d93829';
+        ctx.fillRect(ballTeeX - 1, ballTeeY, 2, 3);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ballTeeX, ballTeeY - 1, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (isGameplay && animObj && animObj.active) {
+        if (animObj.trail && animObj.trail.length > 1) {
+          ctx.strokeStyle = outfit.tracer;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          animObj.trail.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = 'rgba(18, 30, 10, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(animObj.ballX, animObj.ballGroundY, 3, 1.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const r = Math.max(1.5, 3 - animObj.progress * 1.4);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(animObj.ballX, animObj.ballY, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Whiff Visual Effect
+      if (isGameplay && animObj && animObj.whiffed && animObj.whiffTimer > 0) {
+        const alpha = Math.min(1, animObj.whiffTimer / 0.45);
+        const progress = 1.6 - animObj.whiffTimer;
+
+        ctx.save();
+        ctx.strokeStyle = `rgba(235, 245, 255, ${alpha * 0.88})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ballTeeX - 2, ballTeeY - 8, 12 + progress * 4, -0.35, 1.35);
+        ctx.stroke();
+
+        const textY = ballTeeY - 20 - progress * 7;
+        ctx.font = 'bold 7px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = `rgba(20, 21, 23, ${alpha})`;
+        ctx.fillText('WHIFF!', ballTeeX + 4, textY + 1);
+        ctx.fillStyle = `rgba(255, 195, 107, ${alpha})`;
+        ctx.fillText('WHIFF!', ballTeeX + 3, textY);
+        ctx.restore();
+      }
+    }
+
+    function drawPS1DrivingRange(ctx, w, h, timeSec, isGameplay) {
+      const horizonY = Math.floor(h * 0.43);
+
+      // 1. Periwinkle-Cobalt PS1 Sky Gradient
+      const skyBands = ['#4464bd', '#4f71ca', '#5c7ed4', '#6d8ee0', '#83a2eb'];
+      const bandH = Math.ceil(horizonY / skyBands.length);
+      skyBands.forEach((col, i) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(0, i * bandH, w, bandH + 1);
+      });
+
+      // Subtle low-poly clouds
+      ctx.fillStyle = 'rgba(235, 242, 255, 0.55)';
+      const cloudShift = (timeSec * 4) % (w + 140);
+      [[60, 28, 54, 10], [240, 20, 68, 12], [390, 34, 48, 9]].forEach(([cx, cy, cw, ch]) => {
+        const x = ((cx + cloudShift) % (w + 120)) - 60;
+        ctx.fillRect(x, cy, cw, ch);
+        ctx.fillRect(x + 8, cy - 5, cw - 16, 6);
+      });
+
+      // 2. Distant Rolling Hills & Mottled Pine Treeline
+      ctx.fillStyle = '#335224';
+      ctx.fillRect(0, horizonY - 22, w, 24);
+
+      for (let tx = -8; tx < w + 16; tx += 11) {
+        const seed = murmurHash3(`tree_${tx}`);
+        const treeH = 18 + (seed % 18);
+        const shade = seed % 3 === 0 ? '#2b4a1c' : seed % 3 === 1 ? '#3b5f26' : '#48702e';
+        ctx.fillStyle = shade;
+        ctx.beginPath();
+        ctx.moveTo(tx, horizonY + 2);
+        ctx.lineTo(tx + 6, horizonY - treeH);
+        ctx.lineTo(tx + 12, horizonY + 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 3. Distant Clubhouse on Far Right-Center Horizon
+      const houseX = Math.floor(w * 0.72);
+      const houseY = horizonY - 12;
+      ctx.fillStyle = '#d9d4c7';
+      ctx.fillRect(houseX, houseY, 44, 12);
+      ctx.fillStyle = '#7c3429';
+      ctx.beginPath();
+      ctx.moveTo(houseX - 3, houseY);
+      ctx.lineTo(houseX + 22, houseY - 8);
+      ctx.lineTo(houseX + 47, houseY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#2d3748';
+      ctx.fillRect(houseX + 6, houseY + 3, 6, 5);
+      ctx.fillRect(houseX + 18, houseY + 3, 8, 5);
+      ctx.fillRect(houseX + 32, houseY + 3, 6, 5);
+
+      // 4. Perspective Turf & Foreshortened Fairway Stripes
+      const turfH = h - horizonY;
+      const numStripes = 16;
+      for (let i = 0; i < numStripes; i++) {
+        const t0 = Math.pow(i / numStripes, 1.55);
+        const t1 = Math.pow((i + 1) / numStripes, 1.55);
+        const y0 = horizonY + t0 * turfH;
+        const y1 = horizonY + t1 * turfH;
+        ctx.fillStyle = i % 2 === 0 ? '#507c2a' : '#5b8a31';
+        ctx.fillRect(0, y0, w, Math.ceil(y1 - y0) + 1);
+      }
+
+      // Subtle mottled PS1 grass dithering
+      ctx.fillStyle = 'rgba(34, 58, 16, 0.22)';
+      for (let gx = 0; gx < w; gx += 16) {
+        for (let gy = horizonY + 6; gy < h; gy += 14) {
+          if (((gx + gy) >> 4) % 2 === 0) {
+            ctx.fillRect(gx, gy, 4, 2);
+          }
+        }
+      }
+
+      // 5. White & Red Striped Range Yardage Poles
+      const markers = [
+        { label: '100', t: 0.25, side: -1 },
+        { label: '200', t: 0.52, side: 1 },
+        { label: '300', t: 0.78, side: -1 }
+      ];
+      markers.forEach(m => {
+        const depth = 1 - m.t;
+        const py = horizonY + Math.pow(depth, 1.55) * (turfH * 0.72);
+        const px = w * 0.52 + m.side * (65 + depth * 125);
+        const poleH = 8 + depth * 12;
+        ctx.fillStyle = '#f5f5f5';
+        ctx.fillRect(px, py - poleH, 2, poleH);
+        ctx.fillStyle = '#d93829';
+        ctx.fillRect(px, py - poleH, 2, Math.max(2, poleH * 0.35));
+      });
+
+      // 6. Tee Box Mat & Extra Practice Balls
+      const teeY = Math.floor(h * 0.78);
+      ctx.fillStyle = '#689b38';
+      ctx.fillRect(0, teeY, w, h - teeY);
+      ctx.fillStyle = '#487024';
+      ctx.fillRect(0, teeY, w, 2);
+
+      [
+        [w * 0.68, teeY + 22, 3.5],
+        [w * 0.73, teeY + 14, 2.5]
+      ].forEach(([bx, by, br]) => {
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath();
+        ctx.ellipse(bx + 1, by + 2, br, br * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f4f6f8';
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 7. Render Golfer
+      const coords = getGolferTeeCoords(w, teeY);
+      drawGolferAndShot(
+        ctx,
+        coords.gx,
+        coords.gy,
+        coords.ballTeeX,
+        coords.ballTeeY,
+        SOLO_OUTFIT,
+        state.anim,
+        timeSec,
+        isGameplay
+      );
+
+      // 8. Bottom Olive-Gold PS1 Broadcast HUD Bar (Gameplay Only)
+      if (isGameplay) {
+        const hudH = 26;
+        const hudY = h - hudH;
+        ctx.fillStyle = '#68732a';
+        ctx.fillRect(0, hudY, w, hudH);
+        ctx.fillStyle = '#8d9b3b';
+        ctx.fillRect(0, hudY, w, 2);
+        ctx.fillStyle = '#3c4217';
+        ctx.fillRect(0, h - 2, w, 2);
+
+        const cx = Math.floor(w * 0.5);
+        const cy = Math.floor(hudY + hudH * 0.48);
+        ctx.fillStyle = '#252814';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#d93829';
+        ctx.fillRect(cx - 2, cy + 5, 4, 5);
+
+        const grad = ctx.createRadialGradient(cx - 3, cy - 3, 1, cx, cy, 8);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.7, '#d4d8de');
+        grad.addColorStop(1, '#7c828c');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 1, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f5f6eb';
+        ctx.font = 'bold 9px "Press Start 2P", monospace';
+        ctx.textAlign = 'left';
+        const totalSoFar = state.results.reduce((s, r) => s + r.yards, 0);
+        ctx.fillText(`BALL ${state.ballIndex + 1}/9  ${totalSoFar}Y`, 12, hudY + 17);
+
+        ctx.textAlign = 'right';
+        const curYards = state.shotResolved
+          ? state.results[state.results.length - 1].yards
+          : 0;
+        ctx.fillText(`SHOT ${curYards}Y`, w - 12, hudY + 17);
+      }
+    }
+
+    function updateShotPhysics(dt, w, h) {
+      const animObj = state.anim;
+      if (!animObj || !animObj.active) return;
+      animObj.t += dt;
+
+      const horizonY = Math.floor(h * 0.43);
+      const teeY = Math.floor(h * 0.78);
+      const coords = getGolferTeeCoords(w, teeY);
+      const startX = coords.ballTeeX;
+      const startY = coords.ballTeeY - 1;
+
+      if (animObj.phase === 'backswing') {
+        if (animObj.t >= 0.22) {
+          if (animObj.whiffed) {
+            animObj.phase = 'done';
+            animObj.whiffTimer = 1.6;
+          } else {
+            animObj.phase = 'flight';
+            animObj.t = 0;
+          }
+        }
+        return;
+      }
+
+      if (animObj.phase === 'flight') {
+        const flightDuration = 1.15;
+        const p = Math.min(1, animObj.t / flightDuration);
+        animObj.progress = p;
+
+        const distNorm = Math.min(1, Math.max(0.15, animObj.targetYards / 390));
+        const endX = w * 0.50 + (distNorm - 0.5) * 20;
+        const endY = teeY - distNorm * (teeY - horizonY - 6);
+        const arcPeak = 45 + distNorm * 65;
+
+        const gx = startX + (endX - startX) * p;
+        const gy = startY + (endY - startY) * p;
+        const lift = Math.sin(p * Math.PI) * arcPeak;
+
+        animObj.ballX = gx;
+        animObj.ballGroundY = gy;
+        animObj.ballY = gy - lift;
+        animObj.trail.push({ x: animObj.ballX, y: animObj.ballY });
+        if (animObj.trail.length > 26) animObj.trail.shift();
+
+        if (p >= 1) {
+          animObj.phase = 'done';
+        }
+      } else if (animObj.phase === 'done') {
+        if (animObj.whiffTimer > 0) {
+          animObj.whiffTimer = Math.max(0, animObj.whiffTimer - dt);
+        }
+      }
+    }
+
+    function animate(nowMs) {
+      try {
+        if (!state.lastFrameTime) state.lastFrameTime = nowMs;
+        const dt = Math.min(0.05, Math.max(0, (nowMs - state.lastFrameTime) / 1000));
+        state.lastFrameTime = nowMs;
+        const timeSec = nowMs / 1000;
+
+        if (state.screen === 'menu') {
+          const ctx = menuCanvas && menuCanvas.getContext('2d');
+          if (ctx) {
+            drawPS1DrivingRange(ctx, menuCanvas.width || 480, menuCanvas.height || 270, timeSec, false);
+          }
+        } else if (state.screen === 'game') {
+          if (state.timerRunning && !state.checkingAnswer && !state.shotResolved) {
+            state.timeLeft -= dt;
+            if (state.timeLeft <= 0) {
+              state.timeLeft = 0;
+              updateClockDisplay();
+              triggerTimeoutClubhouseFoul();
+            } else {
+              updateClockDisplay();
+            }
+          }
+
+          const ctx = rangeCanvas && rangeCanvas.getContext('2d');
+          if (ctx) {
+            const rw = rangeCanvas.width || 480;
+            const rh = rangeCanvas.height || 270;
+            updateShotPhysics(dt, rw, rh);
+            drawPS1DrivingRange(ctx, rw, rh, timeSec, true);
+          }
+        }
+      } catch (err) {
+        console.error('Frame error:', err);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    /* ========================================================================
+       7. EVENT WIRING & INITIALIZATION
        ======================================================================== */
     function wireControls() {
       // Unlock audio & start soft soundtrack on first user interaction anywhere
@@ -2753,96 +3412,14 @@
         }
       });
 
-      // Cascading Main Menu Buttons:
-      // Root: DAILY 9 | OTHER MODES
-      // Other: PRACTICE | MULTIPLAYER
-      // Multiplayer: CREATE LOBBY | JOIN LOBBY
-      document.getElementById('btnMenuLeft').addEventListener('click', () => {
-        ensureAudio();
-        if (state.menuTier === 'root') {
-          startRound('daily');
-        } else if (state.menuTier === 'other') {
-          startRound('practice');
-        } else if (state.menuTier === 'mp') {
-          openCreateLobby();
-        }
-      });
-
-      document.getElementById('btnMenuRight').addEventListener('click', () => {
-        ensureAudio();
-        if (state.menuTier === 'root') {
-          state.menuTier = 'other';
-          syncMenuAndHeader();
-        } else if (state.menuTier === 'other') {
-          state.menuTier = 'mp';
-          syncMenuAndHeader();
-        } else if (state.menuTier === 'mp') {
-          openJoinLobby();
-        }
-      });
-
-      document.getElementById('btnMenuBackTier').addEventListener('click', () => {
-        ensureAudio();
-        if (state.menuTier === 'mp') {
-          state.menuTier = 'other';
-        } else {
-          state.menuTier = 'root';
-        }
-        syncMenuAndHeader();
-      });
-
-      // Multiplayer Lobby Controls
-      document.getElementById('btnConfirmJoin').addEventListener('click', submitJoinLobby);
-      document.getElementById('lobbyCodeInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          submitJoinLobby();
-        }
-      });
-
-      document.getElementById('playerNameHostInput').addEventListener('input', (e) => {
-        if (!mp.isHost) return;
-        const clean = e.target.value.trim().toUpperCase() || 'PLAYER 1';
-        mp.myName = clean;
-        const me = mp.players.find(p => p.id === mp.myId);
-        if (me) me.name = clean;
-        broadcastLobbyState();
-      });
-
-      document.getElementById('btnCopyLobbyCode').addEventListener('click', () => {
-        if (!mp.code) return;
-        const ta = document.createElement('textarea');
-        ta.value = mp.code;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          const btn = document.getElementById('btnCopyLobbyCode');
-          btn.textContent = 'COPIED!';
-          setTimeout(() => { btn.textContent = 'COPY'; }, 1400);
-        } catch (e) {}
-        document.body.removeChild(ta);
-      });
-
-      document.getElementById('btnStartMpMatch').addEventListener('click', startMultiplayerMatchAsHost);
-
-      document.getElementById('btnLeaveLobby').addEventListener('click', () => {
-        cleanupMultiplayer();
-        state.menuTier = 'mp';
-        switchScreen('menu');
-      });
+      document.getElementById('btnDailyMode').addEventListener('click', () => startRound('daily'));
+      document.getElementById('btnPracticeMode').addEventListener('click', () => startRound('practice'));
 
       document.getElementById('answerForm').addEventListener('submit', handleAnswerSubmit);
       document.getElementById('btnNextBall').addEventListener('click', advanceBallOrFinish);
       document.getElementById('btnCopyResult').addEventListener('click', copyScorecardResult);
       document.getElementById('btnPlayPracticeAfter').addEventListener('click', () => startRound('practice'));
-      document.getElementById('btnBackMenu').addEventListener('click', () => {
-        cleanupMultiplayer();
-        state.menuTier = 'root';
-        switchScreen('menu');
-      });
+      document.getElementById('btnBackMenu').addEventListener('click', () => switchScreen('menu'));
 
       window.addEventListener('resize', resizeCanvases);
     }
@@ -2850,18 +3427,21 @@
     function bootTheRange() {
       if (window.__THE_RANGE_BOOTED__) return;
       window.__THE_RANGE_BOOTED__ = true;
-      wireControls();
-      syncMenuAndHeader();
-      switchScreen('menu');
-      resizeCanvases();
-      requestAnimationFrame(animate);
+      try {
+        wireControls();
+        syncMenuAndHeader();
+        switchScreen('menu');
+        resizeCanvases();
+        requestAnimationFrame(animate);
+      } catch (err) {
+        console.error('Boot error:', err);
+      }
     }
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', bootTheRange);
-    } else {
-      bootTheRange();
     }
+    bootTheRange();
   </script>
 </body>
 </html>
