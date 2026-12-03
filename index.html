@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>THE RANGE — PS1 3D Trivia Driving Range</title>
+  <title>The Range</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
@@ -496,7 +496,7 @@
       <div id="promptBox" class="prompt-panel ps1-box">
         <div class="prompt-top-row">
           <div id="ballCounter" class="ball-badge">BALL 1 / 9</div>
-          <div id="shotClock" class="clock-badge">14.0s</div>
+          <div id="shotClock" class="clock-badge">16.0s</div>
         </div>
 
         <div id="questionPrompt" class="question-text">Loading question...</div>
@@ -993,10 +993,40 @@
        ======================================================================== */
     const AI_JUDGE_CACHE = new Map();
 
+    // Known domain exclusion sets for deterministic fallback safety when offline/unkeyed
+    const DOMAIN_GUARDS = {
+      cities: new Set([
+        "paris", "london", "tokyo", "rome", "madrid", "berlin", "seattle", "sydney",
+        "seoul", "shanghai", "stockholm", "santiago", "singapore", "san francisco",
+        "san diego", "san antonio", "san jose", "salt lake city", "st louis",
+        "new york", "los angeles", "chicago", "houston", "phoenix", "boston", "miami",
+        "zurich", "geneva", "vienna", "prague", "warsaw", "athens", "cairo", "dubai",
+        "mumbai", "delhi", "beijing", "bangkok", "toronto", "vancouver", "montreal",
+        "lima", "bogota", "buenos aires", "rio de janeiro", "sao paulo", "moscow"
+      ]),
+      countries: new Set([
+        "france", "spain", "sweden", "switzerland", "scotland", "serbia", "slovakia",
+        "slovenia", "somalia", "sudan", "syria", "singapore", "south africa", "south korea",
+        "saudi arabia", "senegal", "sierra leone", "sri lanka", "suriname",
+        "united states", "usa", "canada", "mexico", "brazil", "argentina", "chile",
+        "peru", "colombia", "germany", "italy", "uk", "united kingdom", "england",
+        "ireland", "portugal", "norway", "finland", "denmark", "poland", "greece",
+        "turkey", "egypt", "nigeria", "kenya", "morocco", "china", "japan", "india",
+        "thailand", "vietnam", "australia", "new zealand", "russia", "ukraine"
+      ]),
+      animals: new Set([
+        "dog", "cat", "lion", "tiger", "bear", "wolf", "fox", "shark", "snake", "spider",
+        "salmon", "seal", "sea lion", "sloth", "skunk", "squirrel", "swan", "stork",
+        "sparrow", "starfish", "stingray", "swordfish", "squid", "snail", "slug",
+        "salamander", "scorpion", "sheep", "swine", "stallion", "zebra", "giraffe",
+        "elephant", "eagle", "hawk", "owl", "penguin", "whale", "dolphin", "octopus"
+      ])
+    };
+
     function checkPromptConstraints(answer, questionText) {
       const q = questionText.toLowerCase().trim();
       const ans = answer.trim();
-      const lower = ans.toLowerCase();
+      const lower = ans.toLowerCase().replace(/[.,!?]+$/g, '').trim();
 
       // 1. Check explicit starting-letter constraint (e.g. starting with "S")
       const letterMatch =
@@ -1012,8 +1042,39 @@
         }
       }
 
-      // 2. Reject echoing the prompt keywords back as the answer
-      if (lower === q || (lower.length > 6 && q.includes(lower) && !/^(red|blue|green|gold|silver|black|white|pink|brown|orange|yellow|purple)$/.test(lower))) {
+      // 2. Reject echoing the prompt keywords or category noun back as the answer
+      const promptNounMatch = q.match(/^name (?:a|an|something)\s+(.+)$/i);
+      if (promptNounMatch) {
+        const targetPhrase = promptNounMatch[1]
+          .replace(/starting with.*$/i, '')
+          .replace(/from the.*$/i, '')
+          .replace(/in [a-z\s]+$/i, '')
+          .trim();
+        if (lower === targetPhrase || lower === `${targetPhrase}s`) {
+          return false;
+        }
+      }
+
+      if (
+        lower === q ||
+        (lower.length > 6 &&
+          q.includes(lower) &&
+          !/^(red|blue|green|gold|silver|black|white|pink|brown|orange|yellow|purple)$/.test(lower))
+      ) {
+        return false;
+      }
+
+      // 3. Cross-category collision guard (e.g. answering a country when asked for a city, or vice versa)
+      if (/\bcity\b|\bcapital\b/.test(q) && DOMAIN_GUARDS.countries.has(lower) && lower !== 'singapore') {
+        return false;
+      }
+      if (/\bcountry\b|\bnation\b/.test(q) && DOMAIN_GUARDS.cities.has(lower) && lower !== 'singapore') {
+        return false;
+      }
+      if (/\banimal\b|\bmammal\b|\bbird\b|\bfish\b|\breptile\b/.test(q) && (DOMAIN_GUARDS.cities.has(lower) || DOMAIN_GUARDS.countries.has(lower))) {
+        return false;
+      }
+      if (/\bcity\b|\bcountry\b|\bmovie\b|\bsong\b|\bplanet\b|\belement\b/.test(q) && DOMAIN_GUARDS.animals.has(lower) && !/\bmovie\b|\bsong\b/.test(q)) {
         return false;
       }
 
@@ -1026,7 +1087,11 @@
 
       if (ans.length < 2 || ans.length > 60) return { isValid: false };
       if (!/[a-zA-Z0-9]/.test(ans)) return { isValid: false };
-      if (/^(idk|idc|none|nothing|stuff|things|test|asdf|qwerty|abc|xyz|yes|no|maybe|something|anything|blah|lol|bruh|idk man|dunno)$/i.test(lower)) {
+      if (/^(idk|idc|none|nothing|stuff|things|test|asdf|qwerty|abc|xyz|yes|no|maybe|something|anything|blah|lol|bruh|idk man|dunno|pass|skip|help|n\/a|na)$/i.test(lower)) {
+        return { isValid: false };
+      }
+      // Reject keyboard smash / repeated characters (e.g. "aaaa", "ababab")
+      if (/^(.)\1{2,}$/i.test(lower) || /^(.{2})\1{2,}$/i.test(lower)) {
         return { isValid: false };
       }
       if (ans.length >= 5 && !/[aeiouy]/i.test(ans) && !/\d/.test(ans)) {
@@ -1056,7 +1121,7 @@
         return AI_JUDGE_CACHE.get(cacheKey);
       }
 
-      // Fast deterministic pre-check for obvious constraint violations (e.g., wrong starting letter)
+      // Fast deterministic pre-check for obvious constraint violations
       if (!checkPromptConstraints(cleaned, questionText)) {
         const invalidRes = { isValid: false };
         AI_JUDGE_CACHE.set(cacheKey, invalidRes);
@@ -1066,10 +1131,12 @@
       const apiKey = "";
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
-      const systemInstruction = `You are a strict, accurate trivia referee for a golf driving-range game.
-Step 1: Verify if the answer is a real entity/concept that fits the category AND satisfies EVERY logical constraint in the prompt (starting letter, region, decade, color, type, etc.). For example, if the prompt asks for a city starting with S, "Zurich" MUST be rejected (isValid: false).
-Step 2: Allow minor spelling typos and provide the corrected canonicalAnswer, but NEVER accept a wrong category or violated constraint.
-Step 3: If valid, rate obscurity from 10 (mainstream/obvious) to 99 (deep-cut niche).`;
+      const systemInstruction = `You are a rigorous, omniscient trivia referee for a golf driving-range game.
+Evaluate whether Player Answer is factually true and satisfies EVERY single condition in Prompt:
+1. Category accuracy: e.g. if Prompt asks for a city, reject countries/states; if Prompt asks for a mammal, reject birds/reptiles.
+2. Specific qualifiers: check starting letter, geographic region/country/state, decade/release era, color, material, or situational context. If ANY qualifier fails (e.g. "Zurich" for a city starting with S, or "Titanic" for an 1980s movie), set meetsAllConditions=false and isValid=false.
+3. Spelling tolerance: fix minor typos into canonicalAnswer ONLY if the intended entity genuinely satisfies all conditions.
+4. Obscurity rating: if valid, score nicheScore from 10 (obvious/mainstream) to 99 (deep-cut/rare).`;
 
       const payload = {
         contents: [
@@ -1077,7 +1144,7 @@ Step 3: If valid, rate obscurity from 10 (mainstream/obvious) to 99 (deep-cut ni
             role: "user",
             parts: [
               {
-                text: `Prompt: "${questionText}"\nPlayer Answer: "${cleaned}"\nDouble-check all prompt conditions before deciding.`
+                text: `Prompt: "${questionText}"\nPlayer Answer: "${cleaned}"\nVerify factual truth and every qualifier in the prompt.`
               }
             ]
           }
@@ -1087,7 +1154,7 @@ Step 3: If valid, rate obscurity from 10 (mainstream/obvious) to 99 (deep-cut ni
         },
         generationConfig: {
           temperature: 0.0,
-          maxOutputTokens: 110,
+          maxOutputTokens: 130,
           thinkingConfig: { thinkingBudget: 0 },
           responseMimeType: "application/json",
           responseSchema: {
@@ -1105,7 +1172,7 @@ Step 3: If valid, rate obscurity from 10 (mainstream/obvious) to 99 (deep-cut ni
       };
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 1800);
+      const timeoutId = setTimeout(() => controller.abort(), 2000);
 
       try {
         const response = await fetch(apiUrl, {
@@ -1152,10 +1219,16 @@ Step 3: If valid, rate obscurity from 10 (mainstream/obvious) to 99 (deep-cut ni
       }
     }
 
-    function nicheToYards(niche) {
-      // Maps 10..99 obscurity to ~95..385 yards
-      const clamped = Math.max(10, Math.min(99, niche));
-      return Math.round(90 + ((clamped - 10) / 89) * 295);
+    function nicheToYards(niche, timeLeft = 16.0) {
+      // Base distance strongly driven by answer rarity (10..99 -> ~95..385 yards)
+      const clampedNiche = Math.max(10, Math.min(99, niche));
+      const baseYards = 95 + ((clampedNiche - 10) / 89) * 290;
+
+      // Gentle time-elapsed dwindle: up to -12% over the full 16.0s clock so rarity still dominates
+      const elapsedRatio = Math.max(0, Math.min(1, (16.0 - Math.max(0, timeLeft)) / 16.0));
+      const timeMultiplier = 1 - elapsedRatio * 0.12;
+
+      return Math.max(65, Math.round(baseYards * timeMultiplier));
     }
 
     /* ========================================================================
@@ -1304,7 +1377,7 @@ Step 3: If valid, rate obscurity from 10 (mainstream/obvious) to 99 (deep-cut ni
       questions: [],
       ballIndex: 0,
       results: [],
-      timeLeft: 14.0,
+      timeLeft: 16.0,
       timerRunning: false,
       checkingAnswer: false,
       shotResolved: false,
@@ -1387,7 +1460,7 @@ Step 3: If valid, rate obscurity from 10 (mainstream/obvious) to 99 (deep-cut ni
 
     function setupBall(idx) {
       state.ballIndex = idx;
-      state.timeLeft = 14.0;
+      state.timeLeft = 16.0;
       state.timerRunning = true;
       state.checkingAnswer = false;
       state.shotResolved = false;
@@ -1538,7 +1611,7 @@ Step 3: If valid, rate obscurity from 10 (mainstream/obvious) to 99 (deep-cut ni
       state.timerRunning = false;
       state.shotResolved = true;
 
-      const yards = nicheToYards(verdict.niche);
+      const yards = nicheToYards(verdict.niche, state.timeLeft);
       state.anim.active = true;
       state.anim.phase = 'backswing';
       state.anim.t = 0;
