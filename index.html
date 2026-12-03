@@ -259,6 +259,124 @@
       margin-top: 2px;
     }
 
+    .menu-back-link {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.72rem;
+      color: var(--ps-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .menu-back-link:hover {
+      color: var(--ps-ink);
+    }
+
+    /* Multiplayer Lobby Box */
+    .lobby-panel {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lobby-code-box {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 1.35rem;
+      letter-spacing: 6px;
+      color: var(--ps-gold);
+      padding: 12px 20px;
+      text-align: center;
+    }
+
+    .lobby-join-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .code-input {
+      width: 150px;
+      text-align: center;
+      text-transform: uppercase;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 1.05rem;
+      letter-spacing: 4px;
+      padding: 11px 12px;
+      color: #ffffff;
+      background: #181a1c;
+      border-top: 3px solid #101113;
+      border-left: 3px solid #101113;
+      border-right: 3px solid #63676e;
+      border-bottom: 3px solid #63676e;
+      outline: none;
+      user-select: text;
+    }
+
+    .name-input {
+      width: 190px;
+      text-align: center;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 9px 12px;
+      color: #ffffff;
+      background: #181a1c;
+      border-top: 3px solid #101113;
+      border-left: 3px solid #101113;
+      border-right: 3px solid #63676e;
+      border-bottom: 3px solid #63676e;
+      outline: none;
+      user-select: text;
+    }
+
+    .roster-grid {
+      width: 100%;
+      max-width: 560px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+
+    .roster-slot {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.78rem;
+    }
+
+    .swatch-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-right: 8px;
+      border: 2px solid #141517;
+      vertical-align: middle;
+    }
+
+    /* Multiplayer Live Ticker during Gameplay */
+    .mp-ticker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      padding: 8px 10px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.75rem;
+    }
+
+    .mp-ticker-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     /* Gameplay Prompt Box */
     .prompt-panel {
       padding: 14px 16px;
@@ -479,12 +597,53 @@
       </div>
       <div class="menu-card ps1-box">
         <div class="menu-buttons">
-          <button id="btnStartDaily" class="btn-ps1-grey menu-btn-large" type="button">DAILY 9</button>
-          <button id="btnStartPractice" class="btn-ps1-grey menu-btn-large" type="button">PRACTICE</button>
+          <button id="btnMenuLeft" class="btn-ps1-grey menu-btn-large" type="button">DAILY 9</button>
+          <button id="btnMenuRight" class="btn-ps1-grey menu-btn-large" type="button">OTHER MODES</button>
         </div>
+        <button id="btnMenuBackTier" class="menu-back-link" type="button" style="display: none;">&lt; BACK</button>
         <div id="dailyLockStatus" class="daily-lock-note"></div>
       </div>
       <div class="menu-credit">Game By Sam Davis</div>
+    </section>
+
+    <!-- MULTIPLAYER LOBBY SCREEN -->
+    <section id="lobbyScreen" class="screen">
+      <div class="lobby-panel ps1-box">
+        <div id="lobbyHeading" class="scorecard-title">MULTIPLAYER LOBBY</div>
+
+        <!-- Join Code Entry (visible when joining) -->
+        <div id="joinEntryBlock" class="lobby-join-row" style="display: none;">
+          <input id="playerNameJoinInput" class="name-input" type="text" placeholder="YOUR NAME" maxlength="12" />
+          <input id="lobbyCodeInput" class="code-input" type="text" placeholder="ABCD" maxlength="4" />
+          <button id="btnConfirmJoin" class="btn-ps1-grey swing-btn" type="button">JOIN</button>
+        </div>
+
+        <!-- Active Lobby Room View (visible once created or joined) -->
+        <div id="activeRoomBlock" style="display: none; width: 100%; flex-direction: column; align-items: center; gap: 12px;">
+          <div style="font-family: 'Silkscreen', monospace; font-size: 0.76rem; color: var(--ps-muted);">
+            ROOM CODE (MAX 4 PLAYERS)
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;">
+            <div id="lobbyCodeDisplay" class="lobby-code-box ps1-inset">----</div>
+            <button id="btnCopyLobbyCode" class="btn-ps1-grey toggle-mini" type="button">COPY</button>
+          </div>
+
+          <div class="lobby-join-row">
+            <input id="playerNameHostInput" class="name-input" type="text" placeholder="YOUR NAME" maxlength="12" />
+          </div>
+
+          <div id="lobbyRoster" class="roster-grid"></div>
+
+          <div class="menu-buttons">
+            <button id="btnStartMpMatch" class="btn-ps1-grey menu-btn-large" type="button" style="display: none;">
+              START ROUND (9 BALLS)
+            </button>
+          </div>
+        </div>
+
+        <div id="lobbyStatusMsg" class="daily-lock-note"></div>
+        <button id="btnLeaveLobby" class="menu-back-link" type="button">&lt; LEAVE LOBBY</button>
+      </div>
     </section>
 
     <!-- GAMEPLAY SCREEN -->
@@ -492,6 +651,8 @@
       <div class="viewport-wrap ps1-box">
         <canvas id="rangeCanvas"></canvas>
       </div>
+
+      <div id="mpLiveTicker" class="mp-ticker ps1-box" style="display: none;"></div>
 
       <div id="promptBox" class="prompt-panel ps1-box">
         <div class="prompt-top-row">
@@ -535,7 +696,7 @@
 
         <div class="score-table-wrap ps1-inset">
           <table class="score-table">
-            <thead>
+            <thead id="scorecardHead">
               <tr>
                 <th>#</th>
                 <th>PROMPT</th>
@@ -558,32 +719,8 @@
 
   <script>
     /* ========================================================================
-       1. DETERMINISTIC HASHING, UTC DAILY SEED & 999 DIRECT QUESTIONS GENERATOR
+       1. DETERMINISTIC PRNG, GLOBAL UTC DATE SEED & 999-QUESTION POOL
        ======================================================================== */
-    function murmurHash3(str) {
-      let h = 0x811c9dc5;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 0x01000193);
-      }
-      h ^= h >>> 16;
-      h = Math.imul(h, 0x85ebca6b);
-      h ^= h >>> 13;
-      h = Math.imul(h, 0xc2b2ae35);
-      h ^= h >>> 16;
-      return h >>> 0;
-    }
-
-    function mulberry32(seed) {
-      let a = seed >>> 0;
-      return function () {
-        let t = (a += 0x6d2b79f5);
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-
     function getUtcDateInfo() {
       const now = new Date();
       const y = now.getUTCFullYear();
@@ -596,783 +733,572 @@
       };
     }
 
+    function murmurHash3(str) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
     function buildQuestionPool999() {
-      const basePrompts = [
-        "Name a country in Europe",
-        "Name a country in Asia",
-        "Name a country in Africa",
-        "Name a country in South America",
-        "Name a country in North America",
-        "Name a country in Oceania",
-        "Name a landlocked country",
-        "Name a country that borders the Mediterranean Sea",
+      const baseQuestions = [
         "Name a U.S. state",
-        "Name a U.S. state on the East Coast",
-        "Name a U.S. state on the West Coast",
-        "Name a U.S. state that borders Canada",
+        "Name a country in Europe",
+        "Name a country in South America",
+        "Name a country in Africa",
+        "Name a country in Asia",
+        "Name a world capital city",
+        "Name a major U.S. city",
         "Name a Canadian province or territory",
-        "Name a capital city anywhere in the world",
-        "Name a European capital city",
-        "Name an Asian capital city",
-        "Name a South American capital city",
-        "Name a U.S. state capital",
-        "Name a major river anywhere in the world",
-        "Name a mountain peak or mountain range",
-        "Name a sea, ocean, or major lake",
-        "Name a desert anywhere in the world",
-        "Name an island nation or major island",
-        "Name a volcano",
-        "Name a waterfall",
+        "Name a mountain range",
+        "Name a major river",
+        "Name an island nation",
+        "Name a U.S. National Park",
+        "Name a desert on Earth",
+        "Name a sea or ocean",
         "Name a chemical element on the periodic table",
-        "Name a noble gas or alkali metal",
+        "Name a planet or dwarf planet in our solar system",
         "Name a bone in the human body",
-        "Name an organ in the human body",
-        "Name a muscle in the human body",
-        "Name a planet, moon, or dwarf planet in our solar system",
+        "Name a species of shark",
+        "Name a type of cloud",
+        "Name a dinosaur genus",
+        "Name a gemstone or mineral",
+        "Name a noble gas or metal",
         "Name a constellation in the night sky",
-        "Name a space mission, telescope, or spacecraft",
-        "Name a type of cloud or weather phenomenon",
-        "Name a rock, mineral, or gemstone",
-        "Name a unit of measurement",
-        "Name a mammal",
-        "Name a nocturnal animal",
-        "Name an animal native to Australia",
-        "Name an animal native to Africa",
-        "Name a species of bird",
-        "Name a flightless bird or bird of prey",
-        "Name a reptile or amphibian",
-        "Name a species of snake or lizard",
-        "Name a fish or marine creature",
-        "Name a species of shark or whale",
-        "Name an insect or arachnid",
         "Name a breed of dog",
         "Name a breed of cat",
-        "Name a breed of horse",
-        "Name a dinosaur or prehistoric creature",
+        "Name a bird of prey",
+        "Name a venomous snake",
+        "Name a mammal native to Africa",
+        "Name a marine mammal",
         "Name a type of tree",
-        "Name a species of flower",
-        "Name a fruit",
-        "Name a tropical fruit or citrus fruit",
-        "Name a vegetable",
-        "Name a root vegetable or leafy green",
-        "Name a nut or seed",
-        "Name a grain or legume",
-        "Name a cheese",
+        "Name a flower species",
         "Name a pasta shape",
-        "Name a type of bread or pastry",
-        "Name a dessert or cake",
-        "Name an ice cream flavor",
-        "Name a candy or chocolate bar",
+        "Name a type of cheese",
+        "Name a pizza topping",
         "Name a breakfast food",
-        "Name a sandwich",
-        "Name a soup or stew",
-        "Name a spice or culinary herb",
-        "Name a sauce or condiment",
-        "Name a non-alcoholic beverage or soda",
-        "Name a coffee or tea drink",
-        "Name a musical instrument",
-        "Name a brass or woodwind instrument",
-        "Name a percussion or string instrument",
-        "Name a music genre",
-        "Name a rock band or musical group",
-        "Name a hip-hop or R&B artist",
-        "Name a pop singer",
-        "Name a country music artist",
-        "Name a jazz musician",
-        "Name a classical composer",
-        "Name a Broadway musical",
-        "Name a dance style",
-        "Name a movie that won Best Picture",
-        "Name an animated movie",
-        "Name a Pixar movie",
-        "Name a Disney animated movie",
-        "Name a science-fiction movie",
-        "Name a horror movie",
-        "Name a comedy movie",
-        "Name a movie from the 1980s",
-        "Name a movie from the 1990s",
-        "Name a movie from the 2000s",
-        "Name a movie director",
-        "Name an Oscar-winning actor or actress",
-        "Name a television sitcom",
-        "Name a television drama series",
-        "Name an animated TV series",
-        "Name a reality TV show or game show",
-        "Name a video game console or handheld",
-        "Name a video game franchise",
-        "Name a Nintendo video game",
-        "Name a PlayStation video game",
-        "Name a Pokémon from any generation",
-        "Name a board game",
-        "Name a card game",
-        "Name a children's toy",
-        "Name a superhero",
-        "Name a comic book villain",
-        "Name a Star Wars character",
-        "Name a Harry Potter character",
-        "Name a Lord of the Rings character",
-        "Name a novel or classic book",
-        "Name a science-fiction or fantasy novel",
-        "Name a children's book",
-        "Name a play by William Shakespeare",
-        "Name a poet",
-        "Name a figure from Greek mythology",
-        "Name a figure from Roman or Norse mythology",
-        "Name a mythological creature",
-        "Name a historical empire or ancient civilization",
-        "Name a U.S. President",
-        "Name a U.S. Vice President",
-        "Name a world leader from the 20th century",
-        "Name an inventor or scientist",
-        "Name an invention from the 19th or 20th century",
-        "Name a battle or war in world history",
-        "Name an Olympic sport",
-        "Name a Winter Olympic sport",
+        "Name a tropical fruit",
+        "Name a culinary herb or spice",
+        "Name a sandwich variety",
+        "Name a dessert or pastry",
+        "Name a coffee drink",
+        "Name a soda or soft drink brand",
+        "Name a fast food chain",
+        "Name an ice cream flavor",
+        "Name a soup variety",
         "Name an NBA team",
         "Name an NFL team",
-        "Name a Major League Baseball team",
+        "Name an MLB team",
         "Name an NHL team",
-        "Name a European soccer club",
-        "Name a tennis tournament or golf major",
-        "Name a Formula 1 team or NASCAR driver",
-        "Name a boxing or MMA weight class",
-        "Name a car manufacturer",
-        "Name a car model",
-        "Name an airline",
-        "Name a programming language",
-        "Name a software company or tech brand",
-        "Name a social media platform",
-        "Name a U.S. National Park",
-        "Name a famous landmark or monument",
-        "Name a museum",
-        "Name a university or college",
-        "Name a currency used anywhere in the world",
-        "Name a language spoken around the world",
-        "Name a martial art or combat sport",
-        "Name a famous painter or sculptor",
+        "Name a Premier League football club",
+        "Name an Olympic sport",
+        "Name a tennis Grand Slam tournament",
+        "Name a Formula 1 team or constructor",
+        "Name a golf club in a standard bag",
+        "Name a martial art",
+        "Name a chess piece or chess opening",
+        "Name a board game",
+        "Name a card game",
+        "Name a video game console",
+        "Name a best-selling video game franchise",
+        "Name a musical instrument",
+        "Name a music genre",
+        "Name a brass or woodwind instrument",
+        "Name a classical composer",
+        "Name a Rock and Roll Hall of Fame band",
+        "Name a movie directed by Christopher Nolan",
+        "Name a movie directed by Steven Spielberg",
+        "Name a Pixar animated film",
+        "Name a Disney animated classic",
+        "Name an Academy Award Best Picture winner",
+        "Name a James Bond actor or film",
+        "Name a superhero",
+        "Name a comic book villain",
+        "Name a Shakespeare play",
+        "Name a Greek or Roman god",
+        "Name an Egyptian pharaoh or deity",
+        "Name a U.S. President",
+        "Name an ancient civilization",
+        "Name a famous painter",
         "Name an art movement",
-        "Name a type of hat",
-        "Name a type of footwear",
-        "Name a piece of winter clothing",
-        "Name a type of fabric or textile",
-        "Name a kitchen appliance",
-        "Name a cooking utensil",
-        "Name a hand tool or power tool",
-        "Name a piece of furniture",
-        "Name a geometric shape",
-        "Name a mathematical term or theorem",
+        "Name a programming language",
+        "Name a car manufacturer",
+        "Name a commercial airline",
+        "Name a footwear or sneaker brand",
+        "Name a luxury watch brand",
+        "Name a constellation or zodiac sign",
         "Name a phobia",
-        "Name a zodiac sign",
-        "Name a birthstone",
-        "Name a fast food restaurant chain",
-        "Name a cereal brand",
-        "Name a luxury fashion brand",
-        "Name a watch brand",
-        "Name a type of boat or ship",
-        "Name a type of aircraft",
-        "Name a profession in medicine or healthcare",
-        "Name a branch of science"
+        "Name a tool in a toolbox",
+        "Name a kitchen appliance",
+        "Name a piece of bedroom furniture",
+        "Name an item of winter clothing",
+        "Name a fabric or textile",
+        "Name a shade of blue",
+        "Name a shade of green",
+        "Name a unit of measurement",
+        "Name a currency used anywhere in the world",
+        "Name a language spoken in Europe",
+        "Name a language spoken in Asia",
+        "Name a university in the Ivy League",
+        "Name a Division I college mascot",
+        "Name a cereal brand"
       ];
 
-      const pool = [...basePrompts];
-
-      // Rich thematic, regional, era, and attribute-based prompt generators (no "starts with")
-      const decades = ["1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s", "2020s"];
-      const decadeTemplates = [
-        (d) => `Name a hit song from the ${d}`,
-        (d) => `Name a popular movie released in the ${d}`,
-        (d) => `Name a TV show that aired in the ${d}`,
-        (d) => `Name a musical artist or band popular in the ${d}`,
-        (d) => `Name a video game released in the ${d}`,
-        (d) => `Name a major historical event from the ${d}`,
-        (d) => `Name a fad, toy, or fashion trend from the ${d}`
+      const thematicModifiers = [
+        { q: "Name a food you would pack for a picnic", rare: false },
+        { q: "Name something you find inside a glove compartment", rare: false },
+        { q: "Name a movie set primarily in outer space", rare: false },
+        { q: "Name a song from the 1980s", rare: false },
+        { q: "Name a song from the 1990s", rare: false },
+        { q: "Name a song from the 2000s", rare: false },
+        { q: "Name a TV sitcom from the 1990s", rare: false },
+        { q: "Name an animated TV series", rare: false },
+        { q: "Name a horror movie villain", rare: false },
+        { q: "Name a sport played with a ball", rare: false },
+        { q: "Name a winter Olympic event", rare: false },
+        { q: "Name a summer Olympic event", rare: false },
+        { q: "Name an animal that hibernates", rare: false },
+        { q: "Name a nocturnal animal", rare: false },
+        { q: "Name a flightless bird", rare: false },
+        { q: "Name a freshwater fish", rare: false },
+        { q: "Name a citrus fruit", rare: false },
+        { q: "Name a root vegetable", rare: false },
+        { q: "Name a type of nut or seed", rare: false },
+        { q: "Name a spicy pepper variety", rare: false },
+        { q: "Name a sauce or condiment", rare: false },
+        { q: "Name a type of bread", rare: false },
+        { q: "Name a Mexican dish", rare: false },
+        { q: "Name an Italian dish", rare: false },
+        { q: "Name a Japanese dish", rare: false },
+        { q: "Name a capital city in Europe", rare: false },
+        { q: "Name a capital city in Asia", rare: false },
+        { q: "Name a capital city in Africa", rare: false },
+        { q: "Name a capital city in South America", rare: false },
+        { q: "Name a U.S. state west of the Mississippi River", rare: false },
+        { q: "Name a U.S. state on the East Coast", rare: false },
+        { q: "Name a U.S. state that borders Canada", rare: false },
+        { q: "Name a U.S. state with no coastline", rare: false },
+        { q: "Name a country that borders Germany", rare: false },
+        { q: "Name a country in the Mediterranean", rare: false },
+        { q: "Name a landmark in Paris", rare: false },
+        { q: "Name a landmark in London", rare: false },
+        { q: "Name a landmark in New York City", rare: false },
+        { q: "Name a bridge anywhere in the world", rare: false },
+        { q: "Name a volcano anywhere in the world", rare: false },
+        { q: "Name a lake in North America", rare: false },
+        { q: "Name a moon in our solar system", rare: false },
+        { q: "Name a part of a car engine", rare: false },
+        { q: "Name a hand tool used in woodworking", rare: false },
+        { q: "Name a camping gear item", rare: false },
+        { q: "Name a musical term or tempo marking", rare: false },
+        { q: "Name a percussion instrument", rare: false },
+        { q: "Name a stringed instrument", rare: false },
+        { q: "Name a dance style", rare: false },
+        { q: "Name a card game played with a standard 52-card deck", rare: false }
       ];
 
-      const colors = ["red", "blue", "green", "yellow", "orange", "purple", "black", "white", "pink", "brown", "gold", "silver"];
-      const colorTemplates = [
-        (c) => `Name a fruit or vegetable that is ${c}`,
-        (c) => `Name an animal that is naturally ${c}`,
-        (c) => `Name a national flag that features the color ${c}`,
-        (c) => `Name a gemstone, mineral, or flower that is ${c}`,
-        (c) => `Name a fictional character associated with the color ${c}`,
-        (c) => `Name a food or drink that is ${c}`
+      const pool = [];
+      const seen = new Set();
+
+      const addUnique = (q) => {
+        if (!seen.has(q) && pool.length < 999) {
+          seen.add(q);
+          pool.push(q);
+        }
+      };
+
+      baseQuestions.forEach(addUnique);
+      thematicModifiers.forEach(item => addUnique(item.q));
+
+      // Expand to exact 999 rich, mostly non-"starts with" prompts (~92% thematic, ~8% starting letter)
+      const decades = ['1960s', '1970s', '1980s', '1990s', '2000s', '2010s'];
+      const eraSubjects = [
+        'rock band', 'pop artist', 'action movie', 'comedy movie', 'video game',
+        'TV drama series', 'hip-hop artist', 'novel', 'athlete', 'invention'
       ];
+      for (const dec of decades) {
+        for (const subj of eraSubjects) {
+          addUnique(`Name a ${subj} from the ${dec}`);
+        }
+      }
 
       const regions = [
-        "Italy", "France", "Japan", "Mexico", "India", "Brazil", "Germany", "Spain",
-        "United Kingdom", "China", "Greece", "South Korea", "Thailand", "Australia",
-        "Canada", "Egypt", "Russia", "Ireland", "Argentina", "Turkey", "Sweden", "Peru"
+        'North America', 'South America', 'Western Europe', 'Eastern Europe',
+        'East Asia', 'Southeast Asia', 'the Middle East', 'Northern Africa',
+        'Southern Africa', 'Oceania', 'the Caribbean', 'Scandinavia'
       ];
-      const regionTemplates = [
-        (r) => `Name a city in ${r}`,
-        (r) => `Name a traditional food or dish from ${r}`,
-        (r) => `Name a famous person born in ${r}`,
-        (r) => `Name a landmark, river, or mountain in ${r}`,
-        (r) => `Name a company or brand founded in ${r}`,
-        (r) => `Name something culturally associated with ${r}`
+      const geoSubjects = [
+        'city', 'river', 'mountain peak', 'national dish', 'historical monument',
+        'wildlife species', 'island', 'port city', 'sporting event', 'university'
       ];
-
-      const usStates = [
-        "California", "Texas", "New York", "Florida", "Illinois", "Pennsylvania",
-        "Ohio", "Georgia", "Michigan", "North Carolina", "Virginia", "Washington",
-        "Massachusetts", "Arizona", "Colorado", "Tennessee", "Minnesota", "Louisiana",
-        "Oregon", "Nevada", "Hawaii", "Alaska", "New Hampshire", "Maine"
-      ];
-      const stateTemplates = [
-        (s) => `Name a city or town in ${s}`,
-        (s) => `Name a college or university in ${s}`,
-        (s) => `Name a sports team based in ${s}`,
-        (s) => `Name a landmark, park, or natural feature in ${s}`
-      ];
-
-      const situationalPrompts = [
-        "Name something you find in a kitchen drawer",
-        "Name something you pack for a beach vacation",
-        "Name something you pack for a camping trip",
-        "Name something you find in a hospital",
-        "Name something you find in a school classroom",
-        "Name something you find at an airport",
-        "Name something you find in a toolbox",
-        "Name something you find in a bathroom cabinet",
-        "Name something you see at a circus or carnival",
-        "Name something you see at a wedding",
-        "Name something you see at a baseball stadium",
-        "Name something you put on a pizza",
-        "Name something you put in a salad",
-        "Name something you put on a burger or hot dog",
-        "Name something you bake in an oven",
-        "Name something that runs on batteries",
-        "Name something that has wheels",
-        "Name something that has keys",
-        "Name something that is round",
-        "Name something that is transparent",
-        "Name something that is magnetic",
-        "Name something made of glass",
-        "Name something made of leather",
-        "Name something made of wood",
-        "Name something with stripes",
-        "Name something with spots",
-        "Name a nocturnal predator",
-        "Name an animal that hibernates",
-        "Name an animal that lives in the Arctic or Antarctic",
-        "Name an animal with horns or antlers",
-        "Name a venomous animal",
-        "Name a crustacean or mollusk",
-        "Name a freshwater fish",
-        "Name a breed of working dog",
-        "Name a spice used in baking",
-        "Name a pasta dish",
-        "Name a type of sushi or Japanese dish",
-        "Name a Mexican dish",
-        "Name an Indian dish",
-        "Name a French dish",
-        "Name a type of soup",
-        "Name a type of berry",
-        "Name a melon or squash",
-        "Name a leafy vegetable",
-        "Name a dairy product",
-        "Name a fermented food or drink",
-        "Name a stringed instrument played with a bow",
-        "Name a percussion instrument",
-        "Name a band from the United Kingdom",
-        "Name a band from California",
-        "Name a solo artist who won Album of the Year",
-        "Name a movie set in New York City",
-        "Name a movie set in space",
-        "Name a movie about sports",
-        "Name a movie featuring time travel",
-        "Name a movie based on a true story",
-        "Name a movie sequel",
-        "Name an animated villain",
-        "Name a Marvel superhero",
-        "Name a DC superhero",
-        "Name a character from The Simpsons",
-        "Name a character from SpongeBob SquarePants",
-        "Name a character from Mario games",
-        "Name a character from The Legend of Zelda",
-        "Name a playable fighter in Super Smash Bros.",
-        "Name a classic arcade game",
-        "Name a strategy board game",
-        "Name a word game or trivia game",
-        "Name a track and field event",
-        "Name a swimming stroke or aquatic sport",
-        "Name a winter sport played on ice",
-        "Name a martial art from Asia",
-        "Name a position in football, soccer, or baseball",
-        "Name a piece of golf equipment or golf term",
-        "Name a type of knot",
-        "Name a type of bridge",
-        "Name a type of renewable energy",
-        "Name a layer of the Earth or atmosphere",
-        "Name a branch of mathematics",
-        "Name a subatomic particle",
-        "Name a famous telescope or observatory",
-        "Name a moon of Jupiter or Saturn",
-        "Name a capital city in Africa",
-        "Name a capital city in the Middle East",
-        "Name a capital city in Central America or the Caribbean",
-        "Name a peninsula",
-        "Name a strait or canal",
-        "Name a mountain in the Rockies or Alps",
-        "Name an island in the Caribbean",
-        "Name an island in the Mediterranean",
-        "Name a Greek god or goddess",
-        "Name a Norse god or goddess",
-        "Name an Egyptian god or goddess",
-        "Name a Roman emperor",
-        "Name an ancient wonder of the world",
-        "Name a Renaissance artist",
-        "Name a 20th-century author",
-        "Name a mystery or thriller author",
-        "Name a programming framework or database",
-        "Name a web browser or operating system",
-        "Name a luxury car brand",
-        "Name a Japanese car brand",
-        "Name a German car brand",
-        "Name a motorcycle manufacturer",
-        "Name a coffee shop or bakery chain",
-        "Name a retail store or supermarket chain",
-        "Name a hotel chain",
-        "Name a credit card or financial company"
-      ];
-
-      pool.push(...situationalPrompts);
-
-      for (const fn of decadeTemplates) {
-        for (const d of decades) pool.push(fn(d));
-      }
-      for (const fn of colorTemplates) {
-        for (const c of colors) pool.push(fn(c));
-      }
-      for (const fn of regionTemplates) {
-        for (const r of regions) pool.push(fn(r));
-      }
-      for (const fn of stateTemplates) {
-        for (const s of usStates) pool.push(fn(s));
-      }
-
-      // Add a small minority (~9%) of "starts with" prompts so they appear occasionally
-      const rareLetters = ["A", "B", "C", "D", "F", "G", "H", "L", "M", "P", "R", "S", "T", "W"];
-      const rareLetterTemplates = [
-        (l) => `Name a country starting with "${l}"`,
-        (l) => `Name a city starting with "${l}"`,
-        (l) => `Name an animal starting with "${l}"`,
-        (l) => `Name a food or drink starting with "${l}"`,
-        (l) => `Name a movie starting with "${l}"`,
-        (l) => `Name a musical artist starting with "${l}"`
-      ];
-      for (const fn of rareLetterTemplates) {
-        for (const l of rareLetters) {
-          if (pool.length >= 999) break;
-          pool.push(fn(l));
+      for (const reg of regions) {
+        for (const gSubj of geoSubjects) {
+          addUnique(`Name a ${gSubj} in ${reg}`);
         }
+      }
+
+      const contexts = [
+        'a hardware store', 'a grocery store', 'a pharmacy', 'an airport',
+        'a hospital', 'a science laboratory', 'a bakery', 'a library',
+        'a gym', 'an art studio', 'a movie theater', 'a stadium',
+        'a submarine', 'a space station', 'a ski resort', 'a beach boardwalk'
+      ];
+      for (const ctx of contexts) {
+        addUnique(`Name something you would see at ${ctx}`);
+        addUnique(`Name a job or role found at ${ctx}`);
+      }
+
+      const colorTargets = [
+        ['red', 'fruit or vegetable'], ['green', 'vegetable or herb'],
+        ['yellow', 'food item'], ['orange', 'object in nature'],
+        ['blue', 'animal or bird'], ['black', 'animal'],
+        ['white', 'bird or mammal'], ['purple', 'flower or fruit'],
+        ['silver', 'metallic object'], ['gold', 'award or trophy']
+      ];
+      for (const [col, target] of colorTargets) {
+        addUnique(`Name a ${col} ${target}`);
+      }
+
+      // ~8% starting-letter prompts so they appear occasionally as a fun challenge
+      const startCategories = [
+        'country', 'U.S. city', 'animal', 'food', 'movie',
+        'musical instrument', 'sport', 'car brand', 'dog breed', 'chemical element'
+      ];
+      const letters = 'ABCDEFGHJKLMNOPRSTW';
+      let lIdx = 0;
+      while (pool.length < 999) {
+        const cat = startCategories[lIdx % startCategories.length];
+        const ch = letters[lIdx % letters.length];
+        addUnique(`Name a ${cat} starting with the letter ${ch}`);
+        lIdx++;
       }
 
       return pool.slice(0, 999);
     }
 
-    const QUESTION_POOL = buildQuestionPool999();
+    const QUESTION_POOL_999 = buildQuestionPool999();
 
-    function getQuestionsForMode(mode, utcIso) {
-      const indices = Array.from({ length: QUESTION_POOL.length }, (_, i) => i);
+    function getQuestionsForMode(mode, dateIsoKey) {
       const seed = mode === 'daily'
-        ? murmurHash3(`THE_RANGE_UTC_${utcIso}`)
+        ? murmurHash3(`THE_RANGE_GLOBAL_DAILY_${dateIsoKey}`)
         : (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
       const rng = mulberry32(seed);
-
-      // Partial Fisher-Yates shuffle for 9 distinct questions
-      for (let i = 0; i < 9; i++) {
-        const j = i + Math.floor(rng() * (indices.length - i));
+      const indices = Array.from({ length: QUESTION_POOL_999.length }, (_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
         [indices[i], indices[j]] = [indices[j], indices[i]];
       }
-      return indices.slice(0, 9).map(idx => QUESTION_POOL[idx]);
+      return indices.slice(0, 9).map(idx => QUESTION_POOL_999[idx]);
     }
 
     /* ========================================================================
-       2. INTELLIGENT AI REFEREE WITH STRICT LOGIC DOUBLE-CHECK & FALLBACK
+       2. WEB AUDIO 16-BIT SFX & SOFT RELAXING GOLF BGM SYNTHESIZER
        ======================================================================== */
-    const AI_JUDGE_CACHE = new Map();
-
-    // Known domain exclusion sets for deterministic fallback safety when offline/unkeyed
-    const DOMAIN_GUARDS = {
-      cities: new Set([
-        "paris", "london", "tokyo", "rome", "madrid", "berlin", "seattle", "sydney",
-        "seoul", "shanghai", "stockholm", "santiago", "singapore", "san francisco",
-        "san diego", "san antonio", "san jose", "salt lake city", "st louis",
-        "new york", "los angeles", "chicago", "houston", "phoenix", "boston", "miami",
-        "zurich", "geneva", "vienna", "prague", "warsaw", "athens", "cairo", "dubai",
-        "mumbai", "delhi", "beijing", "bangkok", "toronto", "vancouver", "montreal",
-        "lima", "bogota", "buenos aires", "rio de janeiro", "sao paulo", "moscow"
-      ]),
-      countries: new Set([
-        "france", "spain", "sweden", "switzerland", "scotland", "serbia", "slovakia",
-        "slovenia", "somalia", "sudan", "syria", "singapore", "south africa", "south korea",
-        "saudi arabia", "senegal", "sierra leone", "sri lanka", "suriname",
-        "united states", "usa", "canada", "mexico", "brazil", "argentina", "chile",
-        "peru", "colombia", "germany", "italy", "uk", "united kingdom", "england",
-        "ireland", "portugal", "norway", "finland", "denmark", "poland", "greece",
-        "turkey", "egypt", "nigeria", "kenya", "morocco", "china", "japan", "india",
-        "thailand", "vietnam", "australia", "new zealand", "russia", "ukraine"
-      ]),
-      animals: new Set([
-        "dog", "cat", "lion", "tiger", "bear", "wolf", "fox", "shark", "snake", "spider",
-        "salmon", "seal", "sea lion", "sloth", "skunk", "squirrel", "swan", "stork",
-        "sparrow", "starfish", "stingray", "swordfish", "squid", "snail", "slug",
-        "salamander", "scorpion", "sheep", "swine", "stallion", "zebra", "giraffe",
-        "elephant", "eagle", "hawk", "owl", "penguin", "whale", "dolphin", "octopus"
-      ])
-    };
-
-    function checkPromptConstraints(answer, questionText) {
-      const q = questionText.toLowerCase().trim();
-      const ans = answer.trim();
-      const lower = ans.toLowerCase().replace(/[.,!?]+$/g, '').trim();
-
-      // 1. Check explicit starting-letter constraint (e.g. starting with "S")
-      const letterMatch =
-        q.match(/starting with(?: the letter)? ["']([a-z])["']/i) ||
-        q.match(/starts with(?: the letter)? ["']([a-z])["']/i) ||
-        q.match(/beginning with(?: the letter)? ["']([a-z])["']/i);
-      if (letterMatch) {
-        const reqLetter = letterMatch[1].toLowerCase();
-        const normalizedStart = lower.replace(/^(the|a|an)\s+/i, '').replace(/^[^a-z0-9]+/, '');
-        const firstAlpha = lower.replace(/^[^a-z0-9]+/, '')[0];
-        if (firstAlpha !== reqLetter && normalizedStart[0] !== reqLetter) {
-          return false;
-        }
-      }
-
-      // 2. Reject echoing the prompt keywords or category noun back as the answer
-      const promptNounMatch = q.match(/^name (?:a|an|something)\s+(.+)$/i);
-      if (promptNounMatch) {
-        const targetPhrase = promptNounMatch[1]
-          .replace(/starting with.*$/i, '')
-          .replace(/from the.*$/i, '')
-          .replace(/in [a-z\s]+$/i, '')
-          .trim();
-        if (lower === targetPhrase || lower === `${targetPhrase}s`) {
-          return false;
-        }
-      }
-
-      if (
-        lower === q ||
-        (lower.length > 6 &&
-          q.includes(lower) &&
-          !/^(red|blue|green|gold|silver|black|white|pink|brown|orange|yellow|purple)$/.test(lower))
-      ) {
-        return false;
-      }
-
-      // 3. Cross-category collision guard (e.g. answering a country when asked for a city, or vice versa)
-      if (/\bcity\b|\bcapital\b/.test(q) && DOMAIN_GUARDS.countries.has(lower) && lower !== 'singapore') {
-        return false;
-      }
-      if (/\bcountry\b|\bnation\b/.test(q) && DOMAIN_GUARDS.cities.has(lower) && lower !== 'singapore') {
-        return false;
-      }
-      if (/\banimal\b|\bmammal\b|\bbird\b|\bfish\b|\breptile\b/.test(q) && (DOMAIN_GUARDS.cities.has(lower) || DOMAIN_GUARDS.countries.has(lower))) {
-        return false;
-      }
-      if (/\bcity\b|\bcountry\b|\bmovie\b|\bsong\b|\bplanet\b|\belement\b/.test(q) && DOMAIN_GUARDS.animals.has(lower) && !/\bmovie\b|\bsong\b/.test(q)) {
-        return false;
-      }
-
-      return true;
-    }
-
-    function evaluateLocally(cleaned, questionText) {
-      const ans = cleaned.trim();
-      const lower = ans.toLowerCase();
-
-      if (ans.length < 2 || ans.length > 60) return { isValid: false };
-      if (!/[a-zA-Z0-9]/.test(ans)) return { isValid: false };
-      if (/^(idk|idc|none|nothing|stuff|things|test|asdf|qwerty|abc|xyz|yes|no|maybe|something|anything|blah|lol|bruh|idk man|dunno|pass|skip|help|n\/a|na)$/i.test(lower)) {
-        return { isValid: false };
-      }
-      // Reject keyboard smash / repeated characters (e.g. "aaaa", "ababab")
-      if (/^(.)\1{2,}$/i.test(lower) || /^(.{2})\1{2,}$/i.test(lower)) {
-        return { isValid: false };
-      }
-      if (ans.length >= 5 && !/[aeiouy]/i.test(ans) && !/\d/.test(ans)) {
-        return { isValid: false };
-      }
-      if (!checkPromptConstraints(ans, questionText)) {
-        return { isValid: false };
-      }
-
-      const hash = murmurHash3(lower);
-      const lengthBonus = Math.min(28, Math.max(0, (ans.length - 4) * 3));
-      const niche = Math.min(94, Math.max(28, 32 + lengthBonus + (hash % 35)));
-      const titleCased = ans.replace(/\b\w/g, ch => ch.toUpperCase());
-
-      return {
-        isValid: true,
-        canonicalAnswer: titleCased,
-        autoCorrected: false,
-        niche
-      };
-    }
-
-    async function evaluateAnswerWithAI(rawInput, questionText) {
-      const cleaned = rawInput.trim();
-      const cacheKey = `${questionText.toLowerCase()}|||${cleaned.toLowerCase()}`;
-      if (AI_JUDGE_CACHE.has(cacheKey)) {
-        return AI_JUDGE_CACHE.get(cacheKey);
-      }
-
-      // Fast deterministic pre-check for obvious constraint violations
-      if (!checkPromptConstraints(cleaned, questionText)) {
-        const invalidRes = { isValid: false };
-        AI_JUDGE_CACHE.set(cacheKey, invalidRes);
-        return invalidRes;
-      }
-
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const systemInstruction = `You are a rigorous, omniscient trivia referee for a golf driving-range game.
-Evaluate whether Player Answer is factually true and satisfies EVERY single condition in Prompt:
-1. Category accuracy: e.g. if Prompt asks for a city, reject countries/states; if Prompt asks for a mammal, reject birds/reptiles.
-2. Specific qualifiers: check starting letter, geographic region/country/state, decade/release era, color, material, or situational context. If ANY qualifier fails (e.g. "Zurich" for a city starting with S, or "Titanic" for an 1980s movie), set meetsAllConditions=false and isValid=false.
-3. Spelling tolerance: fix minor typos into canonicalAnswer ONLY if the intended entity genuinely satisfies all conditions.
-4. Obscurity rating: if valid, score nicheScore from 10 (obvious/mainstream) to 99 (deep-cut/rare).`;
-
-      const payload = {
-        contents: [
-          {
-            role: "user",
-            parts: [
-              {
-                text: `Prompt: "${questionText}"\nPlayer Answer: "${cleaned}"\nVerify factual truth and every qualifier in the prompt.`
-              }
-            ]
-          }
-        ],
-        systemInstruction: {
-          parts: [{ text: systemInstruction }]
-        },
-        generationConfig: {
-          temperature: 0.0,
-          maxOutputTokens: 130,
-          thinkingConfig: { thinkingBudget: 0 },
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              meetsAllConditions: { type: "BOOLEAN" },
-              isValid: { type: "BOOLEAN" },
-              canonicalAnswer: { type: "STRING" },
-              autoCorrected: { type: "BOOLEAN" },
-              nicheScore: { type: "INTEGER" }
-            },
-            required: ["meetsAllConditions", "isValid", "canonicalAnswer", "autoCorrected", "nicheScore"]
-          }
-        }
-      };
-
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2000);
-
-      try {
-        const response = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-        const data = await response.json();
-        const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawJson) throw new Error("Empty AI response");
-
-        const parsed = JSON.parse(rawJson);
-        const canonical = (parsed.canonicalAnswer || cleaned).trim();
-
-        // Double-check both AI boolean flags AND deterministic prompt constraints on the canonical answer
-        const passesDoubleCheck =
-          Boolean(parsed.isValid) &&
-          Boolean(parsed.meetsAllConditions) &&
-          checkPromptConstraints(canonical, questionText);
-
-        const result = passesDoubleCheck
-          ? {
-              isValid: true,
-              canonicalAnswer: canonical,
-              autoCorrected:
-                Boolean(parsed.autoCorrected) &&
-                canonical.toLowerCase() !== cleaned.toLowerCase(),
-              niche: Math.max(10, Math.min(99, Number(parsed.nicheScore) || 50))
-            }
-          : { isValid: false };
-
-        AI_JUDGE_CACHE.set(cacheKey, result);
-        return result;
-      } catch (err) {
-        clearTimeout(timeoutId);
-        const fallback = evaluateLocally(cleaned, questionText);
-        AI_JUDGE_CACHE.set(cacheKey, fallback);
-        return fallback;
-      }
-    }
-
-    function nicheToYards(niche, timeLeft = 16.0) {
-      // Base distance strongly driven by answer rarity (10..99 -> ~95..385 yards)
-      const clampedNiche = Math.max(10, Math.min(99, niche));
-      const baseYards = 95 + ((clampedNiche - 10) / 89) * 290;
-
-      // Gentle time-elapsed dwindle: up to -12% over the full 16.0s clock so rarity still dominates
-      const elapsedRatio = Math.max(0, Math.min(1, (16.0 - Math.max(0, timeLeft)) / 16.0));
-      const timeMultiplier = 1 - elapsedRatio * 0.12;
-
-      return Math.max(65, Math.round(baseYards * timeMultiplier));
-    }
-
-    /* ========================================================================
-       3. 12-BIT / PS1 RETRO WEB AUDIO SYNTHESIZER & SOFT BGM
-       ======================================================================== */
+    let audioCtx = null;
     let sfxEnabled = true;
     let bgmEnabled = true;
-    let audioCtx = null;
-    let bgmTimer = null;
+    let bgmInterval = null;
     let bgmStep = 0;
 
     function ensureAudio() {
-      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
       }
       if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
       }
-      if (bgmEnabled && !bgmTimer && audioCtx) {
-        startBgmLoop();
+      if (bgmEnabled && !bgmInterval) {
+        startSoftBgm();
       }
     }
 
-    function playBgmNote(freq, duration, gainVal = 0.028, type = 'sine') {
-      if (!bgmEnabled || !audioCtx || audioCtx.state !== 'running') return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(gainVal, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + duration + 0.02);
-    }
-
-    function startBgmLoop() {
-      if (bgmTimer) return;
-      // Gentle, breezy PS1 golf clubhouse lounge progression (Fmaj7 -> Em7 -> Dm7 -> G13)
-      const chords = [
-        [174.61, 261.63, 329.63, 392.00], // Fmaj9
-        [164.81, 246.94, 293.66, 392.00], // Em7
-        [146.83, 220.00, 261.63, 329.63], // Dm9
-        [196.00, 246.94, 329.63, 349.23]  // G13
-      ];
-      const melody = [
-        523.25, 0, 493.88, 392.00,
-        440.00, 0, 392.00, 329.63,
-        349.23, 392.00, 440.00, 523.25,
-        493.88, 0, 392.00, 0
-      ];
-
-      bgmTimer = setInterval(() => {
-        if (!bgmEnabled || !audioCtx || audioCtx.state !== 'running') return;
-        const bar = Math.floor(bgmStep / 4) % chords.length;
-        const beatInBar = bgmStep % 4;
-        const chord = chords[bar];
-
-        // Warm bass root on beat 0, soft chord pad arpeggio across beats
-        if (beatInBar === 0) {
-          playBgmNote(chord[0], 1.5, 0.032, 'triangle');
-        }
-        playBgmNote(chord[1 + (beatInBar % 3)], 0.85, 0.018, 'sine');
-
-        const melFreq = melody[bgmStep % melody.length];
-        if (melFreq > 0) {
-          playBgmNote(melFreq, 0.65, 0.022, 'triangle');
-        }
-
-        bgmStep = (bgmStep + 1) % 64;
-      }, 420);
-    }
-
-    function playTone(freq, duration, type = 'triangle', gainVal = 0.14, delay = 0) {
+    function playTone(freq, duration, type = 'triangle', gainVal = 0.08, delay = 0) {
       if (!sfxEnabled) return;
       ensureAudio();
       if (!audioCtx) return;
-      const now = audioCtx.currentTime + delay;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(gainVal, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + duration);
+      try {
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
     }
 
     function playSwingSound(yards) {
-      if (!sfxEnabled) return;
-      playTone(180, 0.08, 'sawtooth', 0.12, 0);
-      playTone(520 + yards, 0.14, 'square', 0.14, 0.06);
+      playTone(180, 0.09, 'sawtooth', 0.09, 0);
+      playTone(320, 0.07, 'triangle', 0.11, 0.12);
+      playTone(680, 0.08, 'square', 0.08, 0.21);
       if (yards >= 300) {
-        playTone(660, 0.12, 'triangle', 0.14, 0.22);
-        playTone(880, 0.24, 'triangle', 0.16, 0.34);
+        playTone(523.25, 0.12, 'triangle', 0.08, 0.34);
+        playTone(659.25, 0.12, 'triangle', 0.08, 0.45);
+        playTone(783.99, 0.22, 'triangle', 0.09, 0.56);
       }
-    }
-
-    function playErrorSound() {
-      playTone(150, 0.12, 'sawtooth', 0.15, 0);
-      playTone(115, 0.18, 'sawtooth', 0.15, 0.1);
-    }
-
-    function playClubhouseBonkSound() {
-      playTone(220, 0.09, 'square', 0.16, 0);
-      playTone(130, 0.22, 'sawtooth', 0.18, 0.08);
-      playTone(95, 0.28, 'triangle', 0.16, 0.24);
     }
 
     function playWhiffSound() {
       if (!sfxEnabled) return;
       ensureAudio();
       if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(420, now);
-      osc.frequency.exponentialRampToValueAtTime(110, now + 0.28);
-      gain.gain.setValueAtTime(0.01, now);
-      gain.gain.linearRampToValueAtTime(0.18, now + 0.07);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.31);
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.26);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } catch (e) {}
+    }
 
-      playTone(195, 0.14, 'triangle', 0.11, 0.22);
-      playTone(146, 0.20, 'triangle', 0.11, 0.34);
+    function playErrorSound() {
+      playTone(165, 0.11, 'sawtooth', 0.08, 0);
+      playTone(130, 0.15, 'sawtooth', 0.08, 0.1);
+    }
+
+    function startSoftBgm() {
+      if (bgmInterval) return;
+      // Breezy, mellow PS1 golf-lounge chord progression (Cmaj9 -> Am9 -> Fmaj9 -> G13)
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88, 587.33],
+        [220.00, 261.63, 329.63, 392.00, 493.88],
+        [174.61, 220.00, 261.63, 329.63, 392.00],
+        [196.00, 246.94, 293.66, 349.23, 440.00]
+      ];
+      bgmInterval = setInterval(() => {
+        if (!bgmEnabled || !audioCtx || audioCtx.state !== 'running') return;
+        const chord = chords[Math.floor(bgmStep / 4) % chords.length];
+        const note = chord[bgmStep % chord.length];
+        bgmStep++;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(note, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.024, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.85);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.9);
+        } catch (e) {}
+      }, 620);
     }
 
     /* ========================================================================
-       4. GAME STATE & DAILY LOCKOUT PERSISTENCE
+       3. INTELLIGENT AI REFEREE, CONSTRAINT DOUBLE-CHECKER & YARDAGE PHYSICS
+       ======================================================================== */
+    function checkPromptConstraints(answer, question) {
+      const cleanAns = answer.trim();
+      const qLower = question.toLowerCase();
+
+      // Reject single-character gibberish unless question explicitly asks for a letter/symbol
+      if (cleanAns.length < 2 && !qLower.includes('letter') && !qLower.includes('symbol')) {
+        return false;
+      }
+
+      // Reject pure numbers unless question asks for a year/number/unit
+      if (/^\d+$/.test(cleanAns) && !/year|number|decade/.test(qLower)) {
+        return false;
+      }
+
+      // Reject answers that simply parrot the question back
+      const qWords = qLower.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 3);
+      const aLower = cleanAns.toLowerCase();
+      if (aLower.startsWith('name a ') || aLower.startsWith('a ') && qLower.includes(aLower)) {
+        return false;
+      }
+      if (qWords.length > 0 && qWords.every(w => aLower === w)) {
+        return false;
+      }
+
+      // Check explicit starting-letter constraint: e.g. "starting with the letter S"
+      const startMatch = qLower.match(/starting with(?: the letter)?\s+([a-z])/i);
+      if (startMatch) {
+        const reqLetter = startMatch[1].toLowerCase();
+        const firstAlpha = cleanAns.replace(/^[^a-z]+/i, '').charAt(0).toLowerCase();
+        if (firstAlpha !== reqLetter) {
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    function evaluateLocally(rawAnswer, question) {
+      const trimmed = rawAnswer.trim();
+      if (!checkPromptConstraints(trimmed, question)) {
+        return { isValid: false, canonicalAnswer: trimmed, niche: 0, autoCorrected: false };
+      }
+
+      // Require at least one vowel (or 'y') and reasonable character mix to block keyboard mashes like "asdfgh"
+      const lettersOnly = trimmed.replace(/[^a-zA-Z]/g, '');
+      if (lettersOnly.length >= 2 && !/[aeiouyAEIOUY]/.test(lettersOnly)) {
+        return { isValid: false, canonicalAnswer: trimmed, niche: 0, autoCorrected: false };
+      }
+      if (/(.)\1{3,}/i.test(lettersOnly)) {
+        return { isValid: false, canonicalAnswer: trimmed, niche: 0, autoCorrected: false };
+      }
+
+      // Title-case canonical formatting
+      const canonical = trimmed
+        .split(/\s+/)
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ');
+
+      // Deterministic rarity/obscurity score based on word length, syllable complexity, and hash
+      const h = murmurHash3(`${question.toLowerCase()}|${canonical.toLowerCase()}`);
+      const lengthBonus = Math.min(28, Math.max(0, (canonical.length - 4) * 3));
+      const baseNiche = 22 + (h % 55) + lengthBonus;
+      const niche = Math.min(98, Math.max(12, baseNiche));
+
+      return {
+        isValid: true,
+        canonicalAnswer: canonical,
+        niche,
+        autoCorrected: false
+      };
+    }
+
+    async function evaluateAnswerWithAI(rawAnswer, question) {
+      const trimmed = rawAnswer.trim();
+      if (!checkPromptConstraints(trimmed, question)) {
+        return { isValid: false, canonicalAnswer: trimmed, niche: 0, autoCorrected: false };
+      }
+
+      const apiKey = typeof window !== 'undefined' && window.__GEMINI_API_KEY__ ? window.__GEMINI_API_KEY__ : '';
+      if (!apiKey) {
+        return evaluateLocally(trimmed, question);
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 1600);
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const sysPrompt =
+          'You are a strict trivia referee for a golf driving range game. ' +
+          'Verify whether the player answer is a real-world entity that satisfies EVERY logical constraint in the prompt ' +
+          '(category, geography, era, starting letter, color, etc.). Minor typos may be auto-corrected. ' +
+          'Rate rarity/obscurity from 10 (most obvious mainstream answer) to 99 (deep-cut valid niche answer). ' +
+          'Respond strictly in JSON: {"meetsAllConditions":boolean,"isValid":boolean,"canonicalAnswer":string,"autoCorrected":boolean,"niche":number}';
+
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: [{
+              role: 'user',
+              parts: [{ text: `Prompt: "${question}"\nPlayer Answer: "${trimmed}"` }]
+            }],
+            generationConfig: {
+              temperature: 0.1,
+              maxOutputTokens: 120,
+              thinkingConfig: { thinkingBudget: 0 },
+              responseMimeType: 'application/json'
+            }
+          })
+        });
+
+        clearTimeout(timeoutId);
+        if (!resp.ok) {
+          return evaluateLocally(trimmed, question);
+        }
+
+        const data = await resp.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(text);
+
+        const canonical = String(parsed.canonicalAnswer || trimmed).trim();
+        const valid = Boolean(parsed.isValid) && Boolean(parsed.meetsAllConditions) && checkPromptConstraints(canonical, question);
+        if (!valid) {
+          return { isValid: false, canonicalAnswer: trimmed, niche: 0, autoCorrected: false };
+        }
+
+        return {
+          isValid: true,
+          canonicalAnswer: canonical,
+          autoCorrected: Boolean(parsed.autoCorrected) && canonical.toLowerCase() !== trimmed.toLowerCase(),
+          niche: Math.min(99, Math.max(10, Number(parsed.niche) || 50))
+        };
+      } catch (e) {
+        clearTimeout(timeoutId);
+        return evaluateLocally(trimmed, question);
+      }
+    }
+
+    function nicheToYards(nicheScore, timeLeftSeconds) {
+      // Base distance from answer rarity/obscurity (90y for ultra-common up to 385y for deep-cut niche)
+      const clampedNiche = Math.min(99, Math.max(10, nicheScore));
+      const baseYards = 90 + ((clampedNiche - 10) / 89) * 295;
+
+      // Gentle time decay: up to 12% taper across the 16.0s clock so quick answers retain max distance
+      const timeRatio = Math.min(1, Math.max(0, timeLeftSeconds / 16.0));
+      const timeMultiplier = 0.88 + 0.12 * timeRatio;
+
+      return Math.round(baseYards * timeMultiplier);
+    }
+
+    /* ========================================================================
+       4. GAME STATE, MENU TIERS, DAILY LOCKOUT & 4-PLAYER PEERJS MULTIPLAYER
        ======================================================================== */
     const utcInfo = getUtcDateInfo();
     const DAILY_STORAGE_KEY = `THE_RANGE_DAILY_DONE_${utcInfo.isoKey}`;
 
+    // Distinct outfit palettes for up to 4 players standing side-by-side on the range
+    const PLAYER_OUTFITS = [
+      { shirt: '#cc2e22', shirtShade: '#991f16', pants: '#18191c', cap: '#16171a', tracer: 'rgba(255, 110, 95, 0.9)' },   // Player 1: Red & Black
+      { shirt: '#2563eb', shirtShade: '#1d4ed8', pants: '#e5e7eb', cap: '#1e3a8a', tracer: 'rgba(110, 185, 255, 0.9)' },  // Player 2: Royal Blue & White
+      { shirt: '#eab308', shirtShade: '#ca8a04', pants: '#1f2937', cap: '#854d0e', tracer: 'rgba(255, 235, 115, 0.9)' },  // Player 3: Gold & Charcoal
+      { shirt: '#9333ea', shirtShade: '#7e22ce', pants: '#f3f4f6', cap: '#581c87', tracer: 'rgba(216, 150, 255, 0.9)' }   // Player 4: Purple & White
+    ];
+
+    const mp = {
+      active: false,
+      isHost: false,
+      peer: null,
+      code: '',
+      myId: '',
+      myName: 'PLAYER 1',
+      conns: new Map(), // peerId -> DataConnection (host tracks all guests; guest tracks host)
+      players: [],      // [{ id, name, slot, totalYards, results: [], currentBallDone: false, lastYards: 0, lastAnswer: '', whiffed: false }]
+      remoteAnims: {}   // peerId -> { active, phase, t, targetYards, whiffed, whiffTimer, ballX, ballY, ballGroundY, progress, trail }
+    };
+
     const state = {
       screen: 'menu',
+      menuTier: 'root', // 'root' (DAILY 9 / OTHER MODES) | 'other' (PRACTICE / MULTIPLAYER) | 'mp' (CREATE LOBBY / JOIN LOBBY)
       mode: 'daily',
       questions: [],
       ballIndex: 0,
@@ -1384,7 +1310,7 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
       lastFrameTime: 0,
       anim: {
         active: false,
-        phase: 'idle', // idle | backswing | follow | flight | bounce | done
+        phase: 'idle',
         t: 0,
         targetYards: 0,
         foulHouse: false,
@@ -1394,7 +1320,8 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
         speechTimer: 0,
         ballX: 0,
         ballY: 0,
-        ballZ: 0,
+        ballGroundY: 0,
+        progress: 0,
         trail: []
       }
     };
@@ -1417,16 +1344,38 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
       document.getElementById('headerDate').textContent = utcInfo.display;
       document.getElementById('scorecardDate').textContent = utcInfo.display;
 
-      const btnDaily = document.getElementById('btnStartDaily');
+      const btnLeft = document.getElementById('btnMenuLeft');
+      const btnRight = document.getElementById('btnMenuRight');
+      const btnBack = document.getElementById('btnMenuBackTier');
       const lockNote = document.getElementById('dailyLockStatus');
-      if (isDailyCompleted()) {
-        btnDaily.disabled = true;
-        btnDaily.textContent = 'DAILY 9 DONE';
-        lockNote.textContent = "TODAY'S DAILY 9 IS COMPLETE — PLAY PRACTICE OR RETURN TOMORROW";
-      } else {
-        btnDaily.disabled = false;
-        btnDaily.textContent = 'DAILY 9';
+
+      if (state.menuTier === 'root') {
+        btnRight.disabled = false;
+        btnRight.textContent = 'OTHER MODES';
+        btnBack.style.display = 'none';
+        if (isDailyCompleted()) {
+          btnLeft.disabled = true;
+          btnLeft.textContent = 'DAILY 9 DONE';
+          lockNote.textContent = "TODAY'S DAILY 9 IS COMPLETE — SELECT OTHER MODES OR RETURN TOMORROW";
+        } else {
+          btnLeft.disabled = false;
+          btnLeft.textContent = 'DAILY 9';
+          lockNote.textContent = '';
+        }
+      } else if (state.menuTier === 'other') {
+        btnLeft.disabled = false;
+        btnLeft.textContent = 'PRACTICE';
+        btnRight.disabled = false;
+        btnRight.textContent = 'MULTIPLAYER';
+        btnBack.style.display = 'inline-block';
         lockNote.textContent = '';
+      } else if (state.menuTier === 'mp') {
+        btnLeft.disabled = false;
+        btnLeft.textContent = 'CREATE LOBBY';
+        btnRight.disabled = false;
+        btnRight.textContent = 'JOIN LOBBY';
+        btnBack.style.display = 'inline-block';
+        lockNote.textContent = '4-PLAYER MAX • SHARE 4-LETTER ROOM CODE';
       }
     }
 
@@ -1436,6 +1385,8 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
       if (name === 'menu') {
         document.getElementById('menuScreen').classList.add('active');
         syncMenuAndHeader();
+      } else if (name === 'lobby') {
+        document.getElementById('lobbyScreen').classList.add('active');
       } else if (name === 'game') {
         document.getElementById('gameScreen').classList.add('active');
       } else if (name === 'summary') {
@@ -1445,10 +1396,445 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
     }
 
     /* ========================================================================
-       5. ROUND FLOW, 18-SECOND SHOT CLOCK & ANSWER SUBMISSION
+       4B. PEERJS 4-PLAYER LOBBY & REAL-TIME SYNC LOGIC
+       ======================================================================== */
+    let peerJsLoadingPromise = null;
+    function ensurePeerJsLoaded() {
+      if (typeof window.Peer !== 'undefined') {
+        return Promise.resolve(true);
+      }
+      if (peerJsLoadingPromise) {
+        return peerJsLoadingPromise;
+      }
+      peerJsLoadingPromise = new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+        script.async = true;
+        const timer = setTimeout(() => resolve(false), 4000);
+        script.onload = () => {
+          clearTimeout(timer);
+          resolve(typeof window.Peer !== 'undefined');
+        };
+        script.onerror = () => {
+          clearTimeout(timer);
+          resolve(false);
+        };
+        document.head.appendChild(script);
+      });
+      return peerJsLoadingPromise;
+    }
+
+    function generate4LetterCode() {
+      const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // omit I/O for clean visual clarity
+      let out = '';
+      for (let i = 0; i < 4; i++) {
+        out += letters[Math.floor(Math.random() * letters.length)];
+      }
+      return out;
+    }
+
+    function cleanupMultiplayer() {
+      mp.conns.forEach(conn => {
+        try { conn.close(); } catch (e) {}
+      });
+      mp.conns.clear();
+      if (mp.peer) {
+        try { mp.peer.destroy(); } catch (e) {}
+      }
+      mp.peer = null;
+      mp.active = false;
+      mp.isHost = false;
+      mp.code = '';
+      mp.players = [];
+      mp.remoteAnims = {};
+      document.getElementById('mpLiveTicker').style.display = 'none';
+    }
+
+    async function openCreateLobby() {
+      cleanupMultiplayer();
+      ensureAudio();
+
+      mp.active = true;
+      mp.isHost = true;
+      mp.myName = (document.getElementById('playerNameHostInput').value || 'PLAYER 1').trim().toUpperCase();
+      document.getElementById('playerNameHostInput').value = mp.myName;
+
+      switchScreen('lobby');
+      document.getElementById('lobbyHeading').textContent = 'HOSTING LOBBY';
+      document.getElementById('joinEntryBlock').style.display = 'none';
+      document.getElementById('activeRoomBlock').style.display = 'flex';
+      document.getElementById('playerNameHostInput').style.display = 'inline-block';
+      document.getElementById('btnStartMpMatch').style.display = 'inline-block';
+      document.getElementById('btnStartMpMatch').disabled = true;
+      document.getElementById('lobbyCodeDisplay').textContent = '....';
+      document.getElementById('lobbyStatusMsg').textContent = 'GENERATING 4-LETTER ROOM CODE...';
+
+      const loaded = await ensurePeerJsLoaded();
+      if (!loaded || typeof window.Peer === 'undefined') {
+        document.getElementById('lobbyStatusMsg').textContent = 'MULTIPLAYER NETWORK UNAVAILABLE — TRY AGAIN';
+        return;
+      }
+
+      const tryCreateWithCode = (attemptsLeft) => {
+        const code = generate4LetterCode();
+        const peerId = `THERANGE_LOBBY_${code}`;
+        const peer = new window.Peer(peerId, { debug: 0 });
+
+        peer.on('open', (id) => {
+          mp.peer = peer;
+          mp.code = code;
+          mp.myId = id;
+          mp.players = [{
+            id,
+            name: mp.myName,
+            slot: 0,
+            totalYards: 0,
+            results: [],
+            currentBallDone: false,
+            lastYards: 0,
+            lastAnswer: '',
+            whiffed: false
+          }];
+          document.getElementById('lobbyCodeDisplay').textContent = code;
+          document.getElementById('lobbyStatusMsg').textContent = 'WAITING FOR PLAYERS (1 / 4)...';
+          document.getElementById('btnStartMpMatch').disabled = false;
+          renderLobbyRoster();
+        });
+
+        peer.on('connection', (conn) => {
+          conn.on('open', () => {
+            if (mp.players.length >= 4 || state.screen === 'game') {
+              conn.send({ type: 'REJECT', reason: 'LOBBY IS FULL OR ALREADY IN PROGRESS' });
+              setTimeout(() => conn.close(), 150);
+              return;
+            }
+            mp.conns.set(conn.peer, conn);
+            const slot = mp.players.length;
+            mp.players.push({
+              id: conn.peer,
+              name: `PLAYER ${slot + 1}`,
+              slot,
+              totalYards: 0,
+              results: [],
+              currentBallDone: false,
+              lastYards: 0,
+              lastAnswer: '',
+              whiffed: false
+            });
+            broadcastLobbyState();
+          });
+
+          conn.on('data', (msg) => handleHostReceivedData(conn.peer, msg));
+          conn.on('close', () => {
+            mp.conns.delete(conn.peer);
+            mp.players = mp.players.filter(p => p.id !== conn.peer);
+            mp.players.forEach((p, idx) => { p.slot = idx; });
+            if (state.screen === 'lobby') {
+              broadcastLobbyState();
+            } else if (state.screen === 'game') {
+              broadcastGameSync();
+              checkAllPlayersDoneWithBall();
+            }
+          });
+        });
+
+        peer.on('error', (err) => {
+          if (err && err.type === 'unavailable-id' && attemptsLeft > 0) {
+            peer.destroy();
+            tryCreateWithCode(attemptsLeft - 1);
+          } else {
+            document.getElementById('lobbyStatusMsg').textContent = 'NETWORK ERROR — CHECK CONNECTION';
+          }
+        });
+      };
+
+      tryCreateWithCode(6);
+    }
+
+    function openJoinLobby() {
+      cleanupMultiplayer();
+      ensureAudio();
+      switchScreen('lobby');
+      document.getElementById('lobbyHeading').textContent = 'JOIN LOBBY';
+      document.getElementById('joinEntryBlock').style.display = 'flex';
+      document.getElementById('activeRoomBlock').style.display = 'none';
+      document.getElementById('btnStartMpMatch').style.display = 'none';
+      document.getElementById('lobbyCodeInput').value = '';
+      document.getElementById('lobbyStatusMsg').textContent = 'ENTER THE 4-LETTER LOBBY CODE';
+      setTimeout(() => document.getElementById('lobbyCodeInput').focus(), 40);
+    }
+
+    async function submitJoinLobby() {
+      const code = document.getElementById('lobbyCodeInput').value.trim().toUpperCase();
+      const rawName = document.getElementById('playerNameJoinInput').value.trim().toUpperCase();
+      if (code.length !== 4 || !/^[A-Z]{4}$/.test(code)) {
+        playErrorSound();
+        document.getElementById('lobbyStatusMsg').textContent = 'CODE MUST BE 4 LETTERS!';
+        return;
+      }
+
+      document.getElementById('btnConfirmJoin').disabled = true;
+      document.getElementById('lobbyStatusMsg').textContent = `CONNECTING TO ${code}...`;
+
+      const loaded = await ensurePeerJsLoaded();
+      if (!loaded || typeof window.Peer === 'undefined') {
+        document.getElementById('btnConfirmJoin').disabled = false;
+        document.getElementById('lobbyStatusMsg').textContent = 'MULTIPLAYER NETWORK UNAVAILABLE — TRY AGAIN';
+        return;
+      }
+
+      mp.active = true;
+      mp.isHost = false;
+      mp.code = code;
+      mp.myName = rawName || 'GOLFER';
+
+      const peer = new window.Peer({ debug: 0 });
+      mp.peer = peer;
+
+      peer.on('open', (myId) => {
+        mp.myId = myId;
+        const hostId = `THERANGE_LOBBY_${code}`;
+        const conn = peer.connect(hostId, { reliable: true });
+
+        const joinTimeout = setTimeout(() => {
+          if (document.getElementById('activeRoomBlock').style.display === 'none') {
+            document.getElementById('btnConfirmJoin').disabled = false;
+            document.getElementById('lobbyStatusMsg').textContent = `LOBBY "${code}" NOT FOUND`;
+          }
+        }, 5000);
+
+        conn.on('open', () => {
+          clearTimeout(joinTimeout);
+          mp.conns.set(hostId, conn);
+          conn.send({ type: 'HELLO', name: mp.myName });
+          document.getElementById('joinEntryBlock').style.display = 'none';
+          document.getElementById('activeRoomBlock').style.display = 'flex';
+          document.getElementById('playerNameHostInput').style.display = 'none';
+          document.getElementById('lobbyCodeDisplay').textContent = code;
+          document.getElementById('lobbyStatusMsg').textContent = 'CONNECTED! WAITING FOR HOST TO START...';
+        });
+
+        conn.on('data', (msg) => handleGuestReceivedData(msg));
+        conn.on('close', () => {
+          if (state.screen === 'lobby' || state.screen === 'game') {
+            cleanupMultiplayer();
+            switchScreen('menu');
+            document.getElementById('dailyLockStatus').textContent = 'HOST DISCONNECTED';
+          }
+        });
+      });
+
+      peer.on('error', () => {
+        document.getElementById('btnConfirmJoin').disabled = false;
+        document.getElementById('lobbyStatusMsg').textContent = `COULD NOT CONNECT TO "${code}"`;
+      });
+    }
+
+    function broadcastLobbyState() {
+      if (!mp.isHost) return;
+      renderLobbyRoster();
+      document.getElementById('lobbyStatusMsg').textContent =
+        `PLAYERS IN LOBBY: ${mp.players.length} / 4`;
+      const payload = { type: 'LOBBY_STATE', players: mp.players };
+      mp.conns.forEach(conn => {
+        if (conn.open) conn.send(payload);
+      });
+    }
+
+    function broadcastGameSync() {
+      if (!mp.isHost) return;
+      renderMpLiveTicker();
+      const payload = { type: 'GAME_SYNC', players: mp.players };
+      mp.conns.forEach(conn => {
+        if (conn.open) conn.send(payload);
+      });
+    }
+
+    function handleHostReceivedData(senderId, msg) {
+      if (!msg || !msg.type) return;
+      if (msg.type === 'HELLO') {
+        const p = mp.players.find(pl => pl.id === senderId);
+        if (p && msg.name) {
+          p.name = String(msg.name).slice(0, 12).toUpperCase();
+        }
+        broadcastLobbyState();
+      } else if (msg.type === 'SHOT_RESULT') {
+        const p = mp.players.find(pl => pl.id === senderId);
+        if (p && !p.currentBallDone) {
+          p.currentBallDone = true;
+          p.lastYards = msg.yards;
+          p.lastAnswer = msg.answer;
+          p.whiffed = Boolean(msg.whiffed);
+          p.totalYards += msg.yards;
+          p.results[msg.ballIndex] = { answer: msg.answer, yards: msg.yards };
+
+          triggerRemoteGolferAnim(senderId, msg.yards, Boolean(msg.whiffed));
+          const relay = {
+            type: 'PLAYER_SHOT',
+            playerId: senderId,
+            ballIndex: msg.ballIndex,
+            yards: msg.yards,
+            answer: msg.answer,
+            whiffed: Boolean(msg.whiffed)
+          };
+          mp.conns.forEach((c, cid) => {
+            if (cid !== senderId && c.open) c.send(relay);
+          });
+          broadcastGameSync();
+          checkAllPlayersDoneWithBall();
+        }
+      }
+    }
+
+    function handleGuestReceivedData(msg) {
+      if (!msg || !msg.type) return;
+      if (msg.type === 'REJECT') {
+        cleanupMultiplayer();
+        switchScreen('menu');
+        document.getElementById('dailyLockStatus').textContent = msg.reason || 'JOIN REJECTED';
+      } else if (msg.type === 'LOBBY_STATE') {
+        mp.players = msg.players;
+        renderLobbyRoster();
+        document.getElementById('lobbyStatusMsg').textContent =
+          `PLAYERS IN LOBBY: ${mp.players.length} / 4 — WAITING FOR HOST...`;
+      } else if (msg.type === 'START_MATCH') {
+        state.mode = 'multiplayer';
+        state.questions = msg.questions;
+        state.ballIndex = 0;
+        state.results = [];
+        mp.players = msg.players;
+        mp.remoteAnims = {};
+        switchScreen('game');
+        setupBall(0);
+        renderMpLiveTicker();
+      } else if (msg.type === 'PLAYER_SHOT') {
+        if (msg.playerId !== mp.myId) {
+          triggerRemoteGolferAnim(msg.playerId, msg.yards, msg.whiffed);
+        }
+      } else if (msg.type === 'GAME_SYNC') {
+        mp.players = msg.players;
+        renderMpLiveTicker();
+      } else if (msg.type === 'NEXT_BALL') {
+        mp.players = msg.players;
+        mp.remoteAnims = {};
+        if (msg.ballIndex < 9) {
+          setupBall(msg.ballIndex);
+          renderMpLiveTicker();
+        } else {
+          finishRound();
+        }
+      }
+    }
+
+    function renderLobbyRoster() {
+      const container = document.getElementById('lobbyRoster');
+      container.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const p = mp.players[i];
+        const outfit = PLAYER_OUTFITS[i];
+        const slotEl = document.createElement('div');
+        slotEl.className = 'roster-slot ps1-inset';
+        if (p) {
+          const isMe = p.id === mp.myId ? ' (YOU)' : '';
+          slotEl.innerHTML = `
+            <span><span class="swatch-dot" style="background:${outfit.shirt};"></span>${escapeHtml(p.name)}${isMe}</span>
+            <span style="color:var(--ps-gold);">P${i + 1}</span>
+          `;
+        } else {
+          slotEl.innerHTML = `
+            <span style="color:#6c727d;"><span class="swatch-dot" style="background:#33363b;"></span>OPEN SLOT</span>
+            <span style="color:#6c727d;">P${i + 1}</span>
+          `;
+        }
+        container.appendChild(slotEl);
+      }
+    }
+
+    function renderMpLiveTicker() {
+      const ticker = document.getElementById('mpLiveTicker');
+      if (!mp.active) {
+        ticker.style.display = 'none';
+        return;
+      }
+      ticker.style.display = 'flex';
+      ticker.innerHTML = '';
+      mp.players.forEach((p, idx) => {
+        const outfit = PLAYER_OUTFITS[idx % PLAYER_OUTFITS.length];
+        const statusMark = p.currentBallDone ? `${p.lastYards}Y` : '...';
+        const item = document.createElement('div');
+        item.className = 'mp-ticker-item';
+        item.innerHTML = `
+          <span class="swatch-dot" style="background:${outfit.shirt};"></span>
+          <span>${escapeHtml(p.name)}: <strong style="color:var(--ps-gold);">${p.totalYards}Y</strong> (${statusMark})</span>
+        `;
+        ticker.appendChild(item);
+      });
+    }
+
+    function triggerRemoteGolferAnim(playerId, yards, whiffed) {
+      mp.remoteAnims[playerId] = {
+        active: true,
+        phase: 'backswing',
+        t: 0,
+        targetYards: yards,
+        whiffed,
+        whiffTimer: 0,
+        ballX: 0,
+        ballY: 0,
+        ballGroundY: 0,
+        progress: 0,
+        trail: []
+      };
+    }
+
+    function startMultiplayerMatchAsHost() {
+      if (!mp.isHost) return;
+      ensureAudio();
+      const questions = getQuestionsForMode('practice', utcInfo.isoKey);
+      mp.players.forEach(p => {
+        p.totalYards = 0;
+        p.results = [];
+        p.currentBallDone = false;
+        p.lastYards = 0;
+        p.lastAnswer = '';
+        p.whiffed = false;
+      });
+      state.mode = 'multiplayer';
+      state.questions = questions;
+      state.ballIndex = 0;
+      state.results = [];
+      mp.remoteAnims = {};
+
+      const payload = {
+        type: 'START_MATCH',
+        questions,
+        players: mp.players
+      };
+      mp.conns.forEach(conn => {
+        if (conn.open) conn.send(payload);
+      });
+
+      switchScreen('game');
+      setupBall(0);
+      renderMpLiveTicker();
+    }
+
+    function checkAllPlayersDoneWithBall() {
+      if (!mp.isHost || !mp.active) return;
+      const allDone = mp.players.every(p => p.currentBallDone);
+      if (allDone) {
+        const nextBtn = document.getElementById('btnNextBall');
+        nextBtn.textContent = state.ballIndex === 8 ? 'SCORECARD >' : 'NEXT BALL >';
+        nextBtn.style.display = 'inline-block';
+      }
+    }
+
+    /* ========================================================================
+       5. ROUND FLOW, 16-SECOND SHOT CLOCK & ANSWER SUBMISSION
        ======================================================================== */
     function startRound(mode) {
       if (mode === 'daily' && isDailyCompleted()) return;
+      cleanupMultiplayer();
       ensureAudio();
       state.mode = mode;
       state.questions = getQuestionsForMode(mode, utcInfo.isoKey);
@@ -1477,7 +1863,8 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
         speechTimer: 0,
         ballX: 0,
         ballY: 0,
-        ballZ: 0,
+        ballGroundY: 0,
+        progress: 0,
         trail: []
       };
 
@@ -1509,6 +1896,43 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
       }
     }
 
+    function reportLocalShotToLobby(answer, yards, whiffed) {
+      if (!mp.active) return;
+      if (mp.isHost) {
+        const me = mp.players.find(p => p.id === mp.myId);
+        if (me) {
+          me.currentBallDone = true;
+          me.lastYards = yards;
+          me.lastAnswer = answer;
+          me.whiffed = whiffed;
+          me.totalYards += yards;
+          me.results[state.ballIndex] = { answer, yards };
+        }
+        const relay = {
+          type: 'PLAYER_SHOT',
+          playerId: mp.myId,
+          ballIndex: state.ballIndex,
+          yards,
+          answer,
+          whiffed
+        };
+        mp.conns.forEach(c => { if (c.open) c.send(relay); });
+        broadcastGameSync();
+        checkAllPlayersDoneWithBall();
+      } else {
+        const hostConn = Array.from(mp.conns.values())[0];
+        if (hostConn && hostConn.open) {
+          hostConn.send({
+            type: 'SHOT_RESULT',
+            ballIndex: state.ballIndex,
+            yards,
+            answer,
+            whiffed
+          });
+        }
+      }
+    }
+
     function triggerTimeoutClubhouseFoul() {
       if (state.shotResolved) return;
       state.timerRunning = false;
@@ -1533,7 +1957,9 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
       setTimeout(() => playWhiffSound(), 200);
 
       const fb = document.getElementById('feedbackMsg');
-      fb.textContent = 'TIME UP! WHIFFED THE BALL — 0 YDS';
+      fb.textContent = mp.active && !mp.isHost
+        ? 'TIME UP! WHIFFED — WAITING FOR LOBBY...'
+        : 'TIME UP! WHIFFED THE BALL — 0 YDS';
       fb.className = 'feedback-msg foul';
 
       state.results.push({
@@ -1542,9 +1968,16 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
         yards: 0
       });
 
-      const nextBtn = document.getElementById('btnNextBall');
-      nextBtn.textContent = state.ballIndex === 8 ? 'SCORECARD >' : 'NEXT BALL >';
-      nextBtn.style.display = 'inline-block';
+      if (mp.active) {
+        reportLocalShotToLobby('(Whiff)', 0, true);
+        if (mp.isHost && !mp.players.every(p => p.currentBallDone)) {
+          fb.textContent = 'TIME UP! WHIFFED — WAITING FOR OTHER PLAYERS...';
+        }
+      } else {
+        const nextBtn = document.getElementById('btnNextBall');
+        nextBtn.textContent = state.ballIndex === 8 ? 'SCORECARD >' : 'NEXT BALL >';
+        nextBtn.style.display = 'inline-block';
+      }
     }
 
     async function handleAnswerSubmit(e) {
@@ -1617,6 +2050,7 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
       state.anim.t = 0;
       state.anim.targetYards = yards;
       state.anim.foulHouse = false;
+      state.anim.whiffed = false;
       state.anim.speechText = '';
       state.anim.speechTimer = 0;
       state.anim.trail = [];
@@ -1633,13 +2067,47 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
         yards
       });
 
-      const nextBtn = document.getElementById('btnNextBall');
-      nextBtn.textContent = state.ballIndex === 8 ? 'SCORECARD >' : 'NEXT BALL >';
-      nextBtn.style.display = 'inline-block';
+      if (mp.active) {
+        reportLocalShotToLobby(verdict.canonicalAnswer, yards, false);
+        if (!mp.isHost) {
+          fb.textContent += ' (WAITING FOR HOST...)';
+        } else if (!mp.players.every(p => p.currentBallDone)) {
+          fb.textContent += ' (WAITING FOR PLAYERS...)';
+        }
+      } else {
+        const nextBtn = document.getElementById('btnNextBall');
+        nextBtn.textContent = state.ballIndex === 8 ? 'SCORECARD >' : 'NEXT BALL >';
+        nextBtn.style.display = 'inline-block';
+      }
     }
 
     function advanceBallOrFinish() {
       ensureAudio();
+      if (mp.active) {
+        if (!mp.isHost) return;
+        const nextIdx = state.ballIndex + 1;
+        mp.players.forEach(p => {
+          p.currentBallDone = false;
+          p.lastYards = 0;
+          p.lastAnswer = '';
+          p.whiffed = false;
+        });
+        mp.remoteAnims = {};
+        const payload = {
+          type: 'NEXT_BALL',
+          ballIndex: nextIdx,
+          players: mp.players
+        };
+        mp.conns.forEach(c => { if (c.open) c.send(payload); });
+        if (nextIdx < 9) {
+          setupBall(nextIdx);
+          renderMpLiveTicker();
+        } else {
+          finishRound();
+        }
+        return;
+      }
+
       if (state.ballIndex < 8) {
         setupBall(state.ballIndex + 1);
       } else {
@@ -1656,14 +2124,65 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
     }
 
     function renderScorecard() {
+      const thead = document.getElementById('scorecardHead');
+      const tbody = document.getElementById('scorecardBody');
+      tbody.innerHTML = '';
+
+      if (mp.active && mp.players.length > 0) {
+        const sorted = [...mp.players].sort((a, b) => b.totalYards - a.totalYards);
+        const winner = sorted[0];
+        document.getElementById('scorecardTitle').textContent = `LOBBY ${mp.code} SCORECARD`;
+        document.getElementById('scorecardDate').textContent = utcInfo.display;
+        document.getElementById('totalYardageBanner').textContent =
+          `WINNER: ${winner.name} (${winner.totalYards} YDS)`;
+
+        thead.innerHTML = `
+          <tr>
+            <th>#</th>
+            <th>PROMPT</th>
+            ${mp.players.map((p, idx) => {
+              const col = PLAYER_OUTFITS[idx % PLAYER_OUTFITS.length].shirt;
+              return `<th><span class="swatch-dot" style="background:${col};"></span>${escapeHtml(p.name)}</th>`;
+            }).join('')}
+          </tr>
+        `;
+
+        for (let i = 0; i < 9; i++) {
+          const tr = document.createElement('tr');
+          const cells = mp.players.map(p => {
+            const r = p.results[i] || { answer: '-', yards: 0 };
+            return `<td>${escapeHtml(r.answer)} <span style="color:var(--ps-gold);font-family:'Press Start 2P',monospace;font-size:0.65rem;">(${r.yards}Y)</span></td>`;
+          }).join('');
+          tr.innerHTML = `<td>${i + 1}</td><td>${escapeHtml(state.questions[i])}</td>${cells}`;
+          tbody.appendChild(tr);
+        }
+
+        const totalRow = document.createElement('tr');
+        totalRow.style.background = '#202225';
+        totalRow.innerHTML = `
+          <td>★</td>
+          <td><strong>TOTAL DISTANCE</strong></td>
+          ${mp.players.map(p => `<td class="yards-col" style="text-align:left;">${p.totalYards} YDS</td>`).join('')}
+        `;
+        tbody.appendChild(totalRow);
+        return;
+      }
+
       const totalYards = state.results.reduce((sum, r) => sum + r.yards, 0);
       document.getElementById('scorecardTitle').textContent =
         state.mode === 'daily' ? 'DAILY 9 SCORECARD' : 'PRACTICE SCORECARD';
       document.getElementById('scorecardDate').textContent = utcInfo.display;
       document.getElementById('totalYardageBanner').textContent = `TOTAL DISTANCE: ${totalYards} YDS`;
 
-      const tbody = document.getElementById('scorecardBody');
-      tbody.innerHTML = '';
+      thead.innerHTML = `
+        <tr>
+          <th>#</th>
+          <th>PROMPT</th>
+          <th>ANSWER</th>
+          <th style="text-align:right;">DIST</th>
+        </tr>
+      `;
+
       state.results.forEach((row, i) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -1685,10 +2204,19 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
     }
 
     function copyScorecardResult() {
-      const totalYards = state.results.reduce((sum, r) => sum + r.yards, 0);
-      const header = `THE RANGE (${utcInfo.display}) — ${state.mode === 'daily' ? 'DAILY 9' : 'PRACTICE'}: ${totalYards} YDS`;
-      const lines = state.results.map((r, i) => `${i + 1}. ${r.answer}: ${r.yards}y`);
-      const text = [header, ...lines].join('\n');
+      let text = '';
+      if (mp.active && mp.players.length > 0) {
+        const header = `THE RANGE (${utcInfo.display}) — LOBBY ${mp.code} MULTIPLAYER`;
+        const standings = [...mp.players]
+          .sort((a, b) => b.totalYards - a.totalYards)
+          .map((p, i) => `${i + 1}. ${p.name}: ${p.totalYards} YDS`);
+        text = [header, ...standings].join('\n');
+      } else {
+        const totalYards = state.results.reduce((sum, r) => sum + r.yards, 0);
+        const header = `THE RANGE (${utcInfo.display}) — ${state.mode === 'daily' ? 'DAILY 9' : 'PRACTICE'}: ${totalYards} YDS`;
+        const lines = state.results.map((r, i) => `${i + 1}. ${r.answer}: ${r.yards}y`);
+        text = [header, ...lines].join('\n');
+      }
 
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -1707,7 +2235,7 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
     }
 
     /* ========================================================================
-       6. PS1 3D DRIVING RANGE CANVAS RENDERER & ANIMATION LOOP
+       6. PS1 3D DRIVING RANGE CANVAS RENDERER (SINGLE & MULTI-GOLFER SUPPORT)
        ======================================================================== */
     const menuCanvas = document.getElementById('menuCanvas');
     const rangeCanvas = document.getElementById('rangeCanvas');
@@ -1717,11 +2245,191 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
         if (!c || !c.parentElement) return;
         const rect = c.parentElement.getBoundingClientRect();
         if (rect.width > 0 && rect.height > 0) {
-          // Low-res PS1 internal framebuffer scaled up with pixelated crispness
           c.width = 480;
           c.height = 270;
         }
       });
+    }
+
+    function getGolferTeeCoords(slotIndex, totalCount, w, teeY) {
+      if (totalCount <= 1) {
+        const gx = Math.floor(w * 0.24);
+        const gy = Math.floor(teeY + 26);
+        return { gx, gy, ballTeeX: gx + 42, ballTeeY: gy - 2 };
+      }
+      // Spread up to 4 golfers side-by-side across the tee box
+      const spacing = Math.floor(w * 0.20);
+      const startGx = Math.floor(w * 0.11);
+      const gx = startGx + slotIndex * spacing;
+      const gy = Math.floor(teeY + 26 + (slotIndex % 2) * 3);
+      return { gx, gy, ballTeeX: gx + 36, ballTeeY: gy - 2 };
+    }
+
+    function drawGolferAndShot(ctx, gx, gy, ballTeeX, ballTeeY, outfit, animObj, timeSec, isGameplay, labelName) {
+      let swingAngle = 0;
+      if (isGameplay && animObj && animObj.active) {
+        if (animObj.phase === 'backswing') {
+          swingAngle = -Math.min(1, animObj.t / 0.22) * 2.1;
+        } else {
+          swingAngle = 2.2;
+        }
+      } else if (!isGameplay) {
+        swingAngle = Math.sin(timeSec * 2.2) * 0.06;
+      }
+
+      // Ground Shadow
+      ctx.fillStyle = 'rgba(18, 30, 10, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(gx + 10, gy + 2, 20, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Trousers / Legs
+      ctx.fillStyle = outfit.pants;
+      ctx.beginPath();
+      ctx.moveTo(gx - 6, gy);
+      ctx.lineTo(gx - 2, gy - 32);
+      ctx.lineTo(gx + 12, gy - 32);
+      ctx.lineTo(gx + 15, gy);
+      ctx.lineTo(gx + 8, gy);
+      ctx.lineTo(gx + 5, gy - 17);
+      ctx.lineTo(gx + 1, gy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Shoes
+      ctx.fillStyle = '#111214';
+      ctx.fillRect(gx - 7, gy - 3, 8, 4);
+      ctx.fillRect(gx + 8, gy - 3, 9, 4);
+
+      // Polo Torso
+      ctx.fillStyle = outfit.shirt;
+      ctx.beginPath();
+      ctx.moveTo(gx - 3, gy - 31);
+      ctx.lineTo(gx + 2, gy - 54);
+      ctx.lineTo(gx + 16, gy - 52);
+      ctx.lineTo(gx + 12, gy - 31);
+      ctx.closePath();
+      ctx.fill();
+
+      // Shirt Shading
+      ctx.fillStyle = outfit.shirtShade;
+      ctx.fillRect(gx - 2, gy - 48, 5, 16);
+
+      // Head & Cap
+      ctx.fillStyle = '#c48f6a';
+      ctx.beginPath();
+      ctx.arc(gx + 12, gy - 59, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = outfit.cap;
+      ctx.beginPath();
+      ctx.arc(gx + 11, gy - 61, 6, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(gx + 11, gy - 61, 10, 2.5);
+
+      // Player Overhead Name Tag in Multiplayer
+      if (labelName) {
+        ctx.font = 'bold 6px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#141517';
+        ctx.fillText(labelName, gx + 10, gy - 70);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(labelName, gx + 9, gy - 71);
+      }
+
+      // Arms & Golf Club Shaft
+      const shoulderX = gx + 11;
+      const shoulderY = gy - 49;
+      ctx.strokeStyle = '#c48f6a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(shoulderX, shoulderY);
+
+      if (swingAngle <= 0.1) {
+        const handX = shoulderX + 10 + swingAngle * 8;
+        const handY = shoulderY + 16 + swingAngle * 14;
+        ctx.lineTo(handX, handY);
+        ctx.stroke();
+
+        const clubEndX = ballTeeX + swingAngle * 26;
+        const clubEndY = ballTeeY + swingAngle * 22;
+        ctx.strokeStyle = '#d4d8de';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(handX, handY);
+        ctx.lineTo(clubEndX, clubEndY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#2b2e33';
+        ctx.fillRect(clubEndX - 2, clubEndY - 2, 5, 4);
+      } else {
+        const handX = shoulderX - 6;
+        const handY = shoulderY - 12;
+        ctx.lineTo(handX, handY);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#d4d8de';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(handX, handY);
+        ctx.lineTo(handX - 22, handY - 10);
+        ctx.stroke();
+      }
+
+      // Golf Ball (On Tee or In Flight)
+      const showBallOnTee = !isGameplay || !animObj || !animObj.active || animObj.phase === 'backswing' || animObj.whiffed;
+      if (showBallOnTee) {
+        ctx.fillStyle = '#d93829';
+        ctx.fillRect(ballTeeX - 1, ballTeeY, 2, 3);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ballTeeX, ballTeeY - 1, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (isGameplay && animObj && animObj.active) {
+        if (animObj.trail && animObj.trail.length > 1) {
+          ctx.strokeStyle = outfit.tracer;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          animObj.trail.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = 'rgba(18, 30, 10, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(animObj.ballX, animObj.ballGroundY, 3, 1.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const r = Math.max(1.5, 3 - animObj.progress * 1.4);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(animObj.ballX, animObj.ballY, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Whiff Visual Effect
+      if (isGameplay && animObj && animObj.whiffed && animObj.whiffTimer > 0) {
+        const alpha = Math.min(1, animObj.whiffTimer / 0.45);
+        const progress = 1.6 - animObj.whiffTimer;
+
+        ctx.save();
+        ctx.strokeStyle = `rgba(235, 245, 255, ${alpha * 0.88})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ballTeeX - 2, ballTeeY - 8, 12 + progress * 4, -0.35, 1.35);
+        ctx.stroke();
+
+        const textY = ballTeeY - 20 - progress * 7;
+        ctx.font = 'bold 7px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = `rgba(20, 21, 23, ${alpha})`;
+        ctx.fillText('WHIFF!', ballTeeX + 4, textY + 1);
+        ctx.fillStyle = `rgba(255, 195, 107, ${alpha})`;
+        ctx.fillText('WHIFF!', ballTeeX + 3, textY);
+        ctx.restore();
+      }
     }
 
     function drawPS1DrivingRange(ctx, w, h, timeSec, isGameplay) {
@@ -1761,7 +2469,7 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
         ctx.fill();
       }
 
-      // 3. Distant Clubhouse on Far Right-Center Horizon (clean roof, no tower)
+      // 3. Distant Clubhouse on Far Right-Center Horizon
       const houseX = Math.floor(w * 0.72);
       const houseY = horizonY - 12;
       ctx.fillStyle = '#d9d4c7';
@@ -1773,7 +2481,6 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
       ctx.lineTo(houseX + 47, houseY);
       ctx.closePath();
       ctx.fill();
-      // Clubhouse windows
       ctx.fillStyle = '#2d3748';
       ctx.fillRect(houseX + 6, houseY + 3, 6, 5);
       ctx.fillRect(houseX + 18, houseY + 3, 8, 5);
@@ -1818,232 +2525,65 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
         ctx.fillRect(px, py - poleH, 2, Math.max(2, poleH * 0.35));
       });
 
-      // 6. Tee Box Mat & Extra Practice Balls
+      // 6. Tee Box Mat
       const teeY = Math.floor(h * 0.78);
       ctx.fillStyle = '#689b38';
       ctx.fillRect(0, teeY, w, h - teeY);
       ctx.fillStyle = '#487024';
       ctx.fillRect(0, teeY, w, 2);
 
-      // Extra practice balls on tee box
-      [
-        [w * 0.24, teeY + 18, 3],
-        [w * 0.68, teeY + 22, 3.5],
-        [w * 0.73, teeY + 14, 2.5]
-      ].forEach(([bx, by, br]) => {
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
-        ctx.beginPath();
-        ctx.ellipse(bx + 1, by + 2, br, br * 0.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#f4f6f8';
-        ctx.beginPath();
-        ctx.arc(bx, by, br, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // 7. PS1 Golfer in 3/4 Rear-Left Profile (Red Shirt, Black Pants, Black Cap)
-      const gx = Math.floor(w * 0.24);
-      const gy = Math.floor(teeY + 26);
-      const ballTeeX = gx + 42;
-      const ballTeeY = gy - 2;
-
-      let swingAngle = 0; // 0 = address, <0 = backswing, >0 = follow-through
-      if (isGameplay && state.anim.active) {
-        if (state.anim.phase === 'backswing') {
-          swingAngle = -Math.min(1, state.anim.t / 0.22) * 2.1;
-        } else {
-          swingAngle = 2.2;
-        }
-      } else if (!isGameplay) {
-        // Gentle idle breathing on main menu
-        swingAngle = Math.sin(timeSec * 2.2) * 0.06;
-      }
-
-      // Golfer Ground Shadow
-      ctx.fillStyle = 'rgba(18, 30, 10, 0.45)';
-      ctx.beginPath();
-      ctx.ellipse(gx + 10, gy + 2, 22, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Black Trousers / Legs
-      ctx.fillStyle = '#18191c';
-      ctx.beginPath();
-      ctx.moveTo(gx - 6, gy);
-      ctx.lineTo(gx - 2, gy - 32);
-      ctx.lineTo(gx + 12, gy - 32);
-      ctx.lineTo(gx + 15, gy);
-      ctx.lineTo(gx + 8, gy);
-      ctx.lineTo(gx + 5, gy - 17);
-      ctx.lineTo(gx + 1, gy);
-      ctx.closePath();
-      ctx.fill();
-
-      // Shoes
-      ctx.fillStyle = '#111214';
-      ctx.fillRect(gx - 7, gy - 3, 8, 4);
-      ctx.fillRect(gx + 8, gy - 3, 9, 4);
-
-      // Red Polo Torso
-      ctx.fillStyle = '#cc2e22';
-      ctx.beginPath();
-      ctx.moveTo(gx - 3, gy - 31);
-      ctx.lineTo(gx + 2, gy - 54);
-      ctx.lineTo(gx + 16, gy - 52);
-      ctx.lineTo(gx + 12, gy - 31);
-      ctx.closePath();
-      ctx.fill();
-
-      // Shirt Shading
-      ctx.fillStyle = '#991f16';
-      ctx.fillRect(gx - 2, gy - 48, 5, 16);
-
-      // Head & Black Cap
-      ctx.fillStyle = '#c48f6a';
-      ctx.beginPath();
-      ctx.arc(gx + 12, gy - 59, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#16171a';
-      ctx.beginPath();
-      ctx.arc(gx + 11, gy - 61, 6, Math.PI, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(gx + 11, gy - 61, 10, 2.5); // Cap visor
-
-      // Arms & Golf Club Shaft
-      const shoulderX = gx + 11;
-      const shoulderY = gy - 49;
-      ctx.strokeStyle = '#c48f6a';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(shoulderX, shoulderY);
-
-      if (swingAngle <= 0.1) {
-        const handX = shoulderX + 10 + swingAngle * 8;
-        const handY = shoulderY + 16 + swingAngle * 14;
-        ctx.lineTo(handX, handY);
-        ctx.stroke();
-
-        // Club shaft toward ball or backswing
-        const clubEndX = ballTeeX + swingAngle * 28;
-        const clubEndY = ballTeeY + swingAngle * 24;
-        ctx.strokeStyle = '#d4d8de';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(handX, handY);
-        ctx.lineTo(clubEndX, clubEndY);
-        ctx.stroke();
-
-        // Club head
-        ctx.fillStyle = '#2b2e33';
-        ctx.fillRect(clubEndX - 2, clubEndY - 2, 5, 4);
+      // 7. Render Golfer(s) Side-by-Side on Tee Box
+      if (isGameplay && mp.active && mp.players.length > 0) {
+        const count = mp.players.length;
+        mp.players.forEach((p, idx) => {
+          const coords = getGolferTeeCoords(idx, count, w, teeY);
+          const outfit = PLAYER_OUTFITS[idx % PLAYER_OUTFITS.length];
+          const animObj = p.id === mp.myId ? state.anim : mp.remoteAnims[p.id];
+          drawGolferAndShot(
+            ctx,
+            coords.gx,
+            coords.gy,
+            coords.ballTeeX,
+            coords.ballTeeY,
+            outfit,
+            animObj,
+            timeSec,
+            true,
+            p.name.slice(0, 8)
+          );
+        });
       } else {
-        // Follow-through over left shoulder
-        const handX = shoulderX - 6;
-        const handY = shoulderY - 12;
-        ctx.lineTo(handX, handY);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#d4d8de';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(handX, handY);
-        ctx.lineTo(handX - 22, handY - 10);
-        ctx.stroke();
-      }
-
-      // 8. Golf Ball (On Tee or In Flight)
-      const showBallOnTee = !isGameplay || !state.anim.active || state.anim.phase === 'backswing' || state.anim.whiffed;
-      if (showBallOnTee) {
-        ctx.fillStyle = '#d93829';
-        ctx.fillRect(ballTeeX - 1, ballTeeY, 2, 3);
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(ballTeeX, ballTeeY - 1, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (isGameplay && state.anim.active) {
-        // Draw glowing shot tracer ribbon
-        if (state.anim.trail.length > 1) {
-          ctx.strokeStyle = state.anim.foulHouse
-            ? 'rgba(255, 130, 80, 0.8)'
-            : 'rgba(255, 245, 175, 0.85)';
-          ctx.lineWidth = 2;
+        // Solo / Menu golfer
+        [
+          [w * 0.68, teeY + 22, 3.5],
+          [w * 0.73, teeY + 14, 2.5]
+        ].forEach(([bx, by, br]) => {
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
           ctx.beginPath();
-          state.anim.trail.forEach((pt, idx) => {
-            if (idx === 0) ctx.moveTo(pt.x, pt.y);
-            else ctx.lineTo(pt.x, pt.y);
-          });
-          ctx.stroke();
-        }
+          ctx.ellipse(bx + 1, by + 2, br, br * 0.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f4f6f8';
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fill();
+        });
 
-        // Ground shadow under flying ball
-        ctx.fillStyle = 'rgba(18, 30, 10, 0.45)';
-        ctx.beginPath();
-        ctx.ellipse(state.anim.ballX, state.anim.ballGroundY, 3, 1.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Ball sprite
-        const r = Math.max(1.5, 3 - state.anim.progress * 1.4);
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(state.anim.ballX, state.anim.ballY, r, 0, Math.PI * 2);
-        ctx.fill();
+        const coords = getGolferTeeCoords(0, 1, w, teeY);
+        drawGolferAndShot(
+          ctx,
+          coords.gx,
+          coords.gy,
+          coords.ballTeeX,
+          coords.ballTeeY,
+          PLAYER_OUTFITS[0],
+          state.anim,
+          timeSec,
+          isGameplay,
+          null
+        );
       }
 
-      // 8b. Whiff Visual Effect (Wind Swirl & "WHIFF!" Callout over Tee)
-      if (isGameplay && state.anim.whiffed && state.anim.whiffTimer > 0) {
-        const alpha = Math.min(1, state.anim.whiffTimer / 0.45);
-        const progress = 1.6 - state.anim.whiffTimer;
-
-        ctx.save();
-        ctx.strokeStyle = `rgba(235, 245, 255, ${alpha * 0.88})`;
-        ctx.lineWidth = 2;
-
-        // Swinging wind arc above the untouched ball
-        ctx.beginPath();
-        ctx.arc(ballTeeX - 2, ballTeeY - 8, 14 + progress * 5, -0.35, 1.35);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(ballTeeX - 5, ballTeeY - 11, 20 + progress * 6, -0.25, 1.15);
-        ctx.stroke();
-
-        // Floating pixel "WHIFF!" text
-        const textY = ballTeeY - 22 - progress * 8;
-        ctx.font = 'bold 9px "Press Start 2P", monospace';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = `rgba(20, 21, 23, ${alpha})`;
-        ctx.fillText('WHIFF!', ballTeeX + 6, textY + 1);
-        ctx.fillStyle = `rgba(255, 195, 107, ${alpha})`;
-        ctx.fillText('WHIFF!', ballTeeX + 5, textY);
-        ctx.restore();
-      }
-
-      // 9. Clubhouse Foul Speech Bubble ("Hey!" or "Ow!")
-      if (isGameplay && state.anim.foulHouse && state.anim.speechTimer > 0) {
-        const bx = houseX + 20;
-        const by = houseY - 26;
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = '#141517';
-        ctx.lineWidth = 2;
-        ctx.fillRect(bx - 22, by - 14, 44, 18);
-        ctx.strokeRect(bx - 22, by - 14, 44, 18);
-
-        // Pointer triangle
-        ctx.beginPath();
-        ctx.moveTo(bx - 4, by + 4);
-        ctx.lineTo(bx, by + 10);
-        ctx.lineTo(bx + 4, by + 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#141517';
-        ctx.font = 'bold 10px "Press Start 2P", monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(state.anim.speechText, bx, by - 2);
-      }
-
-      // 10. Bottom Olive-Gold PS1 Broadcast HUD Bar (Gameplay Only)
+      // 8. Bottom Olive-Gold PS1 Broadcast HUD Bar (Gameplay Only)
       if (isGameplay) {
         const hudH = 26;
         const hudY = h - hudH;
@@ -2054,7 +2594,6 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
         ctx.fillStyle = '#3c4217';
         ctx.fillRect(0, h - 2, w, 2);
 
-        // Central 3D Shaded Golf Ball on Red Tee
         const cx = Math.floor(w * 0.5);
         const cy = Math.floor(hudY + hudH * 0.48);
         ctx.fillStyle = '#252814';
@@ -2074,14 +2613,12 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
         ctx.arc(cx, cy - 1, 7.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Left HUD Telemetry
         ctx.fillStyle = '#f5f6eb';
         ctx.font = 'bold 9px "Press Start 2P", monospace';
         ctx.textAlign = 'left';
         const totalSoFar = state.results.reduce((s, r) => s + r.yards, 0);
         ctx.fillText(`BALL ${state.ballIndex + 1}/9  ${totalSoFar}Y`, 12, hudY + 17);
 
-        // Right HUD Telemetry
         ctx.textAlign = 'right';
         const curYards = state.shotResolved
           ? state.results[state.results.length - 1].yards
@@ -2090,68 +2627,69 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
       }
     }
 
-    function updateShotPhysics(dt, w, h) {
-      if (!state.anim.active) return;
-      state.anim.t += dt;
+    function stepSingleAnimPhysics(animObj, slotIndex, totalCount, dt, w, h) {
+      if (!animObj || !animObj.active) return;
+      animObj.t += dt;
 
       const horizonY = Math.floor(h * 0.43);
       const teeY = Math.floor(h * 0.78);
-      const startX = Math.floor(w * 0.24) + 42;
-      const startY = Math.floor(teeY + 26) - 3;
+      const coords = getGolferTeeCoords(slotIndex, totalCount, w, teeY);
+      const startX = coords.ballTeeX;
+      const startY = coords.ballTeeY - 1;
 
-      if (state.anim.phase === 'backswing') {
-        if (state.anim.t >= 0.22) {
-          if (state.anim.whiffed) {
-            state.anim.phase = 'done';
-            state.anim.whiffTimer = 1.6;
+      if (animObj.phase === 'backswing') {
+        if (animObj.t >= 0.22) {
+          if (animObj.whiffed) {
+            animObj.phase = 'done';
+            animObj.whiffTimer = 1.6;
           } else {
-            state.anim.phase = 'flight';
-            state.anim.t = 0;
+            animObj.phase = 'flight';
+            animObj.t = 0;
           }
         }
         return;
       }
 
-      if (state.anim.phase === 'flight') {
-        const flightDuration = state.anim.foulHouse ? 0.65 : 1.15;
-        const p = Math.min(1, state.anim.t / flightDuration);
-        state.anim.progress = p;
+      if (animObj.phase === 'flight') {
+        const flightDuration = 1.15;
+        const p = Math.min(1, animObj.t / flightDuration);
+        animObj.progress = p;
 
-        let endX, endY, arcPeak;
-        if (state.anim.foulHouse) {
-          endX = Math.floor(w * 0.72) + 20;
-          endY = horizonY - 6;
-          arcPeak = 38;
-        } else {
-          const distNorm = Math.min(1, Math.max(0.15, state.anim.targetYards / 390));
-          endX = w * 0.52 + (distNorm - 0.5) * 35;
-          endY = teeY - distNorm * (teeY - horizonY - 6);
-          arcPeak = 45 + distNorm * 65;
-        }
+        const distNorm = Math.min(1, Math.max(0.15, animObj.targetYards / 390));
+        const laneSpread = totalCount > 1 ? (slotIndex - (totalCount - 1) / 2) * 32 : 0;
+        const endX = w * 0.50 + laneSpread + (distNorm - 0.5) * 20;
+        const endY = teeY - distNorm * (teeY - horizonY - 6);
+        const arcPeak = 45 + distNorm * 65;
 
         const gx = startX + (endX - startX) * p;
         const gy = startY + (endY - startY) * p;
         const lift = Math.sin(p * Math.PI) * arcPeak;
 
-        state.anim.ballX = gx;
-        state.anim.ballGroundY = gy;
-        state.anim.ballY = gy - lift;
-        state.anim.trail.push({ x: state.anim.ballX, y: state.anim.ballY });
-        if (state.anim.trail.length > 26) state.anim.trail.shift();
+        animObj.ballX = gx;
+        animObj.ballGroundY = gy;
+        animObj.ballY = gy - lift;
+        animObj.trail.push({ x: animObj.ballX, y: animObj.ballY });
+        if (animObj.trail.length > 26) animObj.trail.shift();
 
         if (p >= 1) {
-          state.anim.phase = 'done';
-          if (state.anim.foulHouse) {
-            state.anim.speechTimer = 3.2;
-          }
+          animObj.phase = 'done';
         }
-      } else if (state.anim.phase === 'done') {
-        if (state.anim.speechTimer > 0) {
-          state.anim.speechTimer = Math.max(0, state.anim.speechTimer - dt);
+      } else if (animObj.phase === 'done') {
+        if (animObj.whiffTimer > 0) {
+          animObj.whiffTimer = Math.max(0, animObj.whiffTimer - dt);
         }
-        if (state.anim.whiffTimer > 0) {
-          state.anim.whiffTimer = Math.max(0, state.anim.whiffTimer - dt);
-        }
+      }
+    }
+
+    function updateShotPhysics(dt, w, h) {
+      if (mp.active && mp.players.length > 0) {
+        const count = mp.players.length;
+        mp.players.forEach((p, idx) => {
+          const animObj = p.id === mp.myId ? state.anim : mp.remoteAnims[p.id];
+          stepSingleAnimPhysics(animObj, idx, count, dt, w, h);
+        });
+      } else {
+        stepSingleAnimPhysics(state.anim, 0, 1, dt, w, h);
       }
     }
 
@@ -2215,24 +2753,115 @@ Evaluate whether Player Answer is factually true and satisfies EVERY single cond
         }
       });
 
-      document.getElementById('btnStartDaily').addEventListener('click', () => startRound('daily'));
-      document.getElementById('btnStartPractice').addEventListener('click', () => startRound('practice'));
+      // Cascading Main Menu Buttons:
+      // Root: DAILY 9 | OTHER MODES
+      // Other: PRACTICE | MULTIPLAYER
+      // Multiplayer: CREATE LOBBY | JOIN LOBBY
+      document.getElementById('btnMenuLeft').addEventListener('click', () => {
+        ensureAudio();
+        if (state.menuTier === 'root') {
+          startRound('daily');
+        } else if (state.menuTier === 'other') {
+          startRound('practice');
+        } else if (state.menuTier === 'mp') {
+          openCreateLobby();
+        }
+      });
+
+      document.getElementById('btnMenuRight').addEventListener('click', () => {
+        ensureAudio();
+        if (state.menuTier === 'root') {
+          state.menuTier = 'other';
+          syncMenuAndHeader();
+        } else if (state.menuTier === 'other') {
+          state.menuTier = 'mp';
+          syncMenuAndHeader();
+        } else if (state.menuTier === 'mp') {
+          openJoinLobby();
+        }
+      });
+
+      document.getElementById('btnMenuBackTier').addEventListener('click', () => {
+        ensureAudio();
+        if (state.menuTier === 'mp') {
+          state.menuTier = 'other';
+        } else {
+          state.menuTier = 'root';
+        }
+        syncMenuAndHeader();
+      });
+
+      // Multiplayer Lobby Controls
+      document.getElementById('btnConfirmJoin').addEventListener('click', submitJoinLobby);
+      document.getElementById('lobbyCodeInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitJoinLobby();
+        }
+      });
+
+      document.getElementById('playerNameHostInput').addEventListener('input', (e) => {
+        if (!mp.isHost) return;
+        const clean = e.target.value.trim().toUpperCase() || 'PLAYER 1';
+        mp.myName = clean;
+        const me = mp.players.find(p => p.id === mp.myId);
+        if (me) me.name = clean;
+        broadcastLobbyState();
+      });
+
+      document.getElementById('btnCopyLobbyCode').addEventListener('click', () => {
+        if (!mp.code) return;
+        const ta = document.createElement('textarea');
+        ta.value = mp.code;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          const btn = document.getElementById('btnCopyLobbyCode');
+          btn.textContent = 'COPIED!';
+          setTimeout(() => { btn.textContent = 'COPY'; }, 1400);
+        } catch (e) {}
+        document.body.removeChild(ta);
+      });
+
+      document.getElementById('btnStartMpMatch').addEventListener('click', startMultiplayerMatchAsHost);
+
+      document.getElementById('btnLeaveLobby').addEventListener('click', () => {
+        cleanupMultiplayer();
+        state.menuTier = 'mp';
+        switchScreen('menu');
+      });
+
       document.getElementById('answerForm').addEventListener('submit', handleAnswerSubmit);
       document.getElementById('btnNextBall').addEventListener('click', advanceBallOrFinish);
       document.getElementById('btnCopyResult').addEventListener('click', copyScorecardResult);
       document.getElementById('btnPlayPracticeAfter').addEventListener('click', () => startRound('practice'));
-      document.getElementById('btnBackMenu').addEventListener('click', () => switchScreen('menu'));
+      document.getElementById('btnBackMenu').addEventListener('click', () => {
+        cleanupMultiplayer();
+        state.menuTier = 'root';
+        switchScreen('menu');
+      });
 
       window.addEventListener('resize', resizeCanvases);
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function bootTheRange() {
+      if (window.__THE_RANGE_BOOTED__) return;
+      window.__THE_RANGE_BOOTED__ = true;
       wireControls();
       syncMenuAndHeader();
       switchScreen('menu');
       resizeCanvases();
       requestAnimationFrame(animate);
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootTheRange);
+    } else {
+      bootTheRange();
+    }
   </script>
 </body>
 </html>
